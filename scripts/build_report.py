@@ -222,7 +222,8 @@ def _add_code_block(
     *,
     trailing_spacer: bool = True,
 ) -> None:
-    _add_para(doc, title, bold=True, space_after=2, align=WD_ALIGN_PARAGRAPH.LEFT)
+    p_title = _add_para(doc, title, bold=True, space_after=3, align=WD_ALIGN_PARAGRAPH.LEFT)
+    p_title.paragraph_format.keep_with_next = True
     tbl = doc.add_table(rows=1, cols=1)
     tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
     cell = tbl.cell(0, 0)
@@ -825,7 +826,7 @@ def build_report() -> None:
         ("Listing A.4 — Module 3: Constant-Time HMAC-SHA256 Verification (src/secure_comm_suite/hashing.py)", "src/secure_comm_suite/hashing.py", 109, 167),
         ("Listing A.5 — Module 4: PublicKeyRegistry Anti-Substitution Pinning (src/secure_comm_suite/key_management.py)", "src/secure_comm_suite/key_management.py", 331, 404),
         ("Listing A.6 — Module 5: Anti-Enumeration scrypt & Challenge-Response (src/secure_comm_suite/authentication.py)", "src/secure_comm_suite/authentication.py", 300, 405),
-        ("Listing A.7 — Module 6: SecureChannel Anti-Replay AES-256-GCM Record Layer (src/secure_comm_suite/internet_services.py)", "src/secure_comm_suite/internet_services.py", 169, 268),
+        ("Listing A.7 — Module 6: SecureChannel Anti-Replay AES-256-GCM Record Layer (src/secure_comm_suite/internet_services.py)", "src/secure_comm_suite/internet_services.py", 178, 277),
     ]
     for idx, (title, path, s, e) in enumerate(listings):
         _add_code_block(
