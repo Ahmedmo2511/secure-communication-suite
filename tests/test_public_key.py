@@ -101,3 +101,16 @@ def test_ephemeral_ecdh_p256_agreement() -> None:
     # Supplying private key where peer public key is expected fails safely
     with pytest.raises(ValidationError):
         derive_ecdh_shared_secret(c_priv, s_priv)
+
+
+def test_public_key_validation_edge_cases(alice_rsa: RSAKeyPair) -> None:
+    with pytest.raises(ValidationError):
+        rsa_oaep_encrypt(alice_rsa.public_key_pem, b"")
+    with pytest.raises(ValidationError):
+        rsa_oaep_encrypt(alice_rsa.public_key_pem, b"X" * 400)
+    with pytest.raises(ValidationError):
+        rsa_oaep_decrypt(alice_rsa.public_key_pem, b"ciphertext")
+    with pytest.raises(ValidationError):
+        rsa_pss_sign(alice_rsa.public_key_pem, b"msg")
+    with pytest.raises(ValidationError):
+        rsa_pss_verify(b"not-a-valid-pem", b"msg", b"sig")

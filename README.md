@@ -3,7 +3,7 @@
 **Course:** CSE461 — Cryptography and Security (Fall 2026)  
 **Institution:** Ain Shams University, Faculty of Engineering, Computer and Systems Engineering Department  
 **Supervisors:** Prof. Ayman Bahaa Eldin & Dr. Islam Tharwat Abdel Halim  
-**Team:** Team CipherGuard — Ahmed Mostafa Gomaa (`23P0375`), Nagy Ahmed Nagy (`23P0365`), Abderahman Mohamed Mahmoud Salah Eldin (`23P0370`)
+**Team:** Team CipherGuard — Ahmed Mostafa Gomaa (`23P0375`), Nagy Ahmed Nagy (`23P0365`), Abderahman Mohamed Mahmoud Salah Eldin (`23P0370`), Abdelrahman Mohamed Bahig (`23P0390`)
 
 ---
 
@@ -17,7 +17,7 @@ The **Secure Communication Suite** is a modular Python 3.11+ cryptographic appli
 3. **Module 3 — Hashing & Integrity (`src/secure_comm_suite/hashing.py`)**: **SHA-256** (FIPS 180-4) and **HMAC-SHA256** (RFC 2104) for byte payloads and streamed files with mandatory constant-time `hmac.compare_digest` verification.
 4. **Module 4 — Key Management (`src/secure_comm_suite/key_management.py`)**: `scrypt`-encrypted on-disk `KeyStore` (`N=16384, r=8, p=1`, AES-256-GCM with metadata bound as AAD), RSA-OAEP+PSS session key wrapping, `PublicKeyRegistry` with SHA-256 fingerprints and 60-bit safety numbers to defeat key substitution, key expiry/rotation, and best-effort `bytearray` memory zeroization (`secure_zero`).
 5. **Module 5 — Authentication (`src/secure_comm_suite/authentication.py`)**: Per-user salted `scrypt` `UserDatabase` (zero plaintext passwords, dummy hash anti-enumeration), progressive exponential backoff + 5-attempt lockout, and zero-password **RSA-3072-PSS challenge-response** bound to the channel `session_id`.
-6. **Module 6 — Internet Services & At-Rest Vault (`src/secure_comm_suite/internet_services.py`)**: Authenticated **ECDHE-RSA `SecureChannel`** (`HKDF-SHA256` directional keys, mutual `Finished`, monotonic sequence numbers defeating replay and reordering), multi-client `SecureChatServer` / `SecureChatClient` supporting concurrent chat and SHA-256-verified file transfer, and `EncryptedFileVault` with HMAC-authenticated manifests and key rotation.
+6. **Module 6 — Internet Services & At-Rest Vault (`src/secure_comm_suite/internet_services.py`)**: Authenticated **ECDHE-RSA `SecureChannel`** (`HKDF-SHA256` directional keys, mutual `Finished`, monotonic sequence numbers defeating replay and reordering), multi-client `SecureChatServer` / `SecureChatClient` supporting concurrent chat and binary-chunk RSA-PSS-signed SHA-256-verified file transfer, and `EncryptedFileVault` with HMAC-authenticated manifests, key rotation, and secure file erasure (`remove_file`).
 
 ---
 

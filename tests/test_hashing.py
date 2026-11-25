@@ -83,3 +83,30 @@ def test_constant_time_compare_digest_is_invoked(monkeypatch: pytest.MonkeyPatch
 
     with pytest.raises(ValidationError):
         hashing.hmac_sha256(b"", b"data")
+
+
+def test_hashing_validation_and_malformed_inputs(tmp_path: Path) -> None:
+    assert hashing.verify_sha256(b"abc", "not-valid-hex!") is False
+    assert hashing.verify_sha256(b"abc", "deadbeef") is False
+    assert hashing.verify_hmac_sha256(b"key", b"abc", "not-hex!") is False
+    assert hashing.verify_hmac_sha256(b"key", b"abc", b"short") is False
+
+    sample = tmp_path / "f.bin"
+    sample.write_bytes(b"hello")
+    assert hashing.verify_file_sha256(sample, "zz") is False
+    assert hashing.verify_file_sha256(sample, "00" * 10) is False
+    assert hashing.verify_file_hmac_sha256(b"k", sample, "zz") is False
+    assert hashing.verify_file_hmac_sha256(b"k", sample, b"short") is False
+
+    with pytest.raises(ValidationError):
+        hashing.sha256_file(tmp_path / "missing.bin")
+    with pytest.raises(ValidationError):
+        hashing.sha256_file_bytes(sample, chunk_size=0)
+    with pytest.raises(ValidationError):
+        hashing.hmac_sha256_file(b"", sample)
+    with pytest.raises(ValidationError):
+        hashing.hmac_sha256_file(b"k", tmp_path / "missing.bin")
+    with pytest.raises(ValidationError):
+        hashing.verify_sha256(b"abc", 123)  # type: ignore[arg-type]
+    with pytest.raises(ValidationError):
+        hashing.verify_hmac_sha256(b"k", b"abc", 123)  # type: ignore[arg-type]

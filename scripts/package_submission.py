@@ -85,7 +85,7 @@ def write_submission_readme() -> None:
 
 **Course:** CSE461: Cryptography and Security (Fall 2026)  
 **Institution:** Ain Shams University, Faculty of Engineering, Computer & Systems Engineering Dept.  
-**Team:** Team CipherGuard (`23P0375`, `23P0365`, `23P0370`)  
+**Team:** Team CipherGuard (`23P0375`, `23P0365`, `23P0370`, `23P0390`)  
 **Supervisors:** Prof. Ayman Bahaa Eldin & Dr. Islam Tharwat Abdel Halim  
 **Due Date:** Friday, December 18, 2026
 
@@ -108,7 +108,7 @@ cd Secure_Communication_Suite
 python -m pip install -r requirements.txt
 python -m pip install --no-build-isolation --no-deps -e .
 
-# 1. Run full automated pytest suite (36 tests) with coverage
+# 1. Run full automated pytest suite (39 tests) with coverage
 python -m pytest -v --cov=secure_comm_suite --cov-report=term-missing
 
 # 2. Run the full 6-module end-to-end showcase demo

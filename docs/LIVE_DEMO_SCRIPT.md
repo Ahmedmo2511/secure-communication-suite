@@ -57,6 +57,7 @@ python -m secure_comm_suite vault add --dir demo_env/vault --file README.md --na
 python -m secure_comm_suite vault list --dir demo_env/vault
 python -m secure_comm_suite vault rotate-key --dir demo_env/vault --new-id vault-k2
 python -m secure_comm_suite vault extract --dir demo_env/vault --name README.md --out demo_env/restored_README.md
+python -m secure_comm_suite vault remove --dir demo_env/vault --name README.md
 
 python -m secure_comm_suite cipher aes-edu-demo
 ```

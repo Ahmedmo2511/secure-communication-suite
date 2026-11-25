@@ -320,3 +320,91 @@ def test_concurrent_12_clients_chat_and_upload_stress(
         for cl in clients:
             cl.close()
         server.stop()
+
+
+def test_chat_callback_and_signed_file_transfer_rejections(
+    tmp_path: Path,
+    server_rsa: RSAKeyPair,
+    alice_rsa: RSAKeyPair,
+    mallory_rsa: RSAKeyPair,
+) -> None:
+    """Verify live on_chat_message callback, path-traversal block, and forged file signature block."""
+    user_db = UserDatabase(tmp_path / "users.json")
+    user_db.register_user("alice", "AlicePass#2026", alice_rsa.public_key_pem)
+    auth_mgr = AuthenticationManager(user_db, sleep_fn=lambda _: None)
+
+    server = SecureChatServer(
+        "127.0.0.1",
+        0,
+        server_id="cb-srv",
+        server_rsa_private_pem=server_rsa.private_key_pem,
+        server_rsa_public_pem=server_rsa.public_key_pem,
+        auth_manager=auth_mgr,
+        storage_dir=tmp_path / "rx",
+    )
+    host, port = server.start()
+
+    live_msgs: list[dict] = []
+    client = SecureChatClient(
+        "alice",
+        alice_rsa.private_key_pem,
+        expected_server_id="cb-srv",
+        trusted_server_pub_pem=server_rsa.public_key_pem,
+        on_chat_message=live_msgs.append,
+    )
+    try:
+        client.connect(host, port)
+        client.send_broadcast("live callback test")
+        rx = client.receive_chat_message(timeout=5)
+        assert rx["text"] == "live callback test"
+        assert len(live_msgs) == 1 and live_msgs[0]["text"] == "live callback test"
+
+        # 1) Path traversal filename rejected cleanly by server
+        assert client.channel is not None
+        client.channel.send_json(
+            {
+                "action": "FILE_TRANSFER_INIT",
+                "transfer_id": "0011223344556677",
+                "filename": "../evil.txt",
+                "size": 5,
+                "sha256": "0" * 64,
+                "signature_b64": "AAAA",
+            }
+        )
+        from secure_comm_suite.exceptions import ProtocolError
+
+        with pytest.raises(ProtocolError, match="Unsafe path traversal"):
+            client.wait_for_action("FILE_TRANSFER_READY", timeout=3)
+
+        # 2) Forged sender RSA-PSS signature on FILE_TRANSFER_INIT rejected cleanly
+        from secure_comm_suite.public_key import rsa_pss_sign
+
+        client2 = SecureChatClient(
+            "alice",
+            alice_rsa.private_key_pem,
+            expected_server_id="cb-srv",
+            trusted_server_pub_pem=server_rsa.public_key_pem,
+        )
+        client2.connect(host, port)
+        try:
+            assert client2.channel is not None
+            bad_sig = rsa_pss_sign(mallory_rsa.private_key_pem, b"forged")
+            import base64
+
+            client2.channel.send_json(
+                {
+                    "action": "FILE_TRANSFER_INIT",
+                    "transfer_id": "aabbccddeeff0011",
+                    "filename": "report.txt",
+                    "size": 5,
+                    "sha256": "0" * 64,
+                    "signature_b64": base64.b64encode(bad_sig).decode("ascii"),
+                }
+            )
+            with pytest.raises(ProtocolError, match="signature"):
+                client2.wait_for_action("FILE_TRANSFER_READY", timeout=3)
+        finally:
+            client2.close()
+    finally:
+        client.close()
+        server.stop()

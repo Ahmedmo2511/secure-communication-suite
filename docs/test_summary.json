@@ -1,13 +1,13 @@
 {
-  "pytest_passed": 36,
+  "pytest_passed": 39,
   "pytest_failed": 0,
   "pytest_warnings": 0,
-  "pytest_duration_s": 17.59,
+  "pytest_duration_s": 20.95,
   "totals": {
-    "statements": 2250,
-    "covered": 1977,
-    "missing": 273,
-    "percent_covered": 87.9
+    "statements": 2348,
+    "covered": 2100,
+    "missing": 248,
+    "percent_covered": 89.4
   },
   "files": {
     "src\\secure_comm_suite\\__init__.py": {
@@ -18,9 +18,9 @@
     },
     "src\\secure_comm_suite\\__main__.py": {
       "statements": 4,
-      "covered": 0,
-      "missing": 4,
-      "percent_covered": 0.0
+      "covered": 4,
+      "missing": 0,
+      "percent_covered": 100.0
     },
     "src\\secure_comm_suite\\aes_educational.py": {
       "statements": 147,
@@ -30,9 +30,9 @@
     },
     "src\\secure_comm_suite\\authentication.py": {
       "statements": 229,
-      "covered": 210,
-      "missing": 19,
-      "percent_covered": 91.7
+      "covered": 214,
+      "missing": 15,
+      "percent_covered": 93.4
     },
     "src\\secure_comm_suite\\block_cipher.py": {
       "statements": 262,
@@ -41,10 +41,10 @@
       "percent_covered": 90.1
     },
     "src\\secure_comm_suite\\cli.py": {
-      "statements": 357,
-      "covered": 313,
+      "statements": 398,
+      "covered": 354,
       "missing": 44,
-      "percent_covered": 87.7
+      "percent_covered": 88.9
     },
     "src\\secure_comm_suite\\exceptions.py": {
       "statements": 16,
@@ -54,15 +54,15 @@
     },
     "src\\secure_comm_suite\\hashing.py": {
       "statements": 103,
-      "covered": 79,
-      "missing": 24,
-      "percent_covered": 76.7
+      "covered": 99,
+      "missing": 4,
+      "percent_covered": 96.1
     },
     "src\\secure_comm_suite\\internet_services.py": {
-      "statements": 640,
-      "covered": 552,
-      "missing": 88,
-      "percent_covered": 86.2
+      "statements": 697,
+      "covered": 600,
+      "missing": 97,
+      "percent_covered": 86.1
     },
     "src\\secure_comm_suite\\key_management.py": {
       "statements": 387,
@@ -72,9 +72,9 @@
     },
     "src\\secure_comm_suite\\public_key.py": {
       "statements": 102,
-      "covered": 85,
-      "missing": 17,
-      "percent_covered": 83.3
+      "covered": 91,
+      "missing": 11,
+      "percent_covered": 89.2
     }
   }
 }

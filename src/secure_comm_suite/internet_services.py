@@ -36,6 +36,7 @@ import struct
 import tempfile
 import threading
 import time
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -62,6 +63,7 @@ from secure_comm_suite.exceptions import (
     IntegrityError,
     ProtocolError,
     ReplayOrReorderError,
+    SignatureVerificationError,
     ValidationError,
 )
 from secure_comm_suite.hashing import (
@@ -90,10 +92,17 @@ MAX_FRAME_SIZE: int = 16 * 1024 * 1024  # 16 MiB
 RECORD_HANDSHAKE_FINISHED: int = 0x01
 RECORD_APP_JSON: int = 0x02
 RECORD_CLOSE: int = 0x03
+RECORD_FILE_CHUNK: int = 0x04
 
 _FRAME_LEN_STRUCT = struct.Struct("!I")
 _RECORD_HEADER_STRUCT = struct.Struct("!QB")  # seq_no (uint64), record_type (uint8)
 _FILE_STREAM_CHUNK: int = 32 * 1024
+_TRANSFER_ID_LEN: int = 16
+
+
+def _file_manifest_bytes(transfer_id: str, filename: str, size: int, sha256_hex: str) -> bytes:
+    """Build domain-separated file transfer manifest signed by the sender's RSA key."""
+    return f"SCS-FILE-v1|{transfer_id}|{filename}|{size}|{sha256_hex}".encode("utf-8")
 
 
 def send_frame(sock: socket.socket, payload: bytes) -> None:
@@ -618,9 +627,28 @@ class SecureChatServer:
         transfers: dict[str, dict[str, Any]] = {}
         while not self._stop_event.is_set():
             try:
-                msg = channel.recv_json()
+                rec_type, raw_payload = channel.recv_record()
             except TimeoutError:
                 continue
+            if rec_type == RECORD_CLOSE:
+                break
+            if rec_type == RECORD_FILE_CHUNK:
+                if len(raw_payload) < _TRANSFER_ID_LEN:
+                    raise ProtocolError("Malformed binary file chunk record")
+                transfer_id = raw_payload[:_TRANSFER_ID_LEN].decode("ascii")
+                chunk = raw_payload[_TRANSFER_ID_LEN:]
+                state = transfers.get(transfer_id)
+                if state is None:
+                    raise ProtocolError("Unknown file transfer_id")
+                with state["tmp_path"].open("ab") as fh:
+                    fh.write(chunk)
+                state["bytes_written"] += len(chunk)
+                continue
+            if rec_type != RECORD_APP_JSON:
+                raise ProtocolError(f"Unexpected record type {rec_type}")
+            msg = json.loads(raw_payload.decode("utf-8"))
+            if not isinstance(msg, dict):
+                raise ProtocolError("JSON record payload must be an object")
             action = msg.get("action")
             if action == "CHAT_BROADCAST":
                 text = str(msg.get("text", ""))
@@ -641,10 +669,22 @@ class SecureChatServer:
                     users = sorted(self._clients.keys())
                 channel.send_json({"action": "USER_LIST_RESULT", "users": users})
             elif action == "FILE_TRANSFER_INIT":
-                safe_name = _sanitize_filename(str(msg["filename"]))
+                raw_name = str(msg["filename"])
+                if any(sep in raw_name for sep in ("/", "\\", "..")):
+                    raise ValidationError("Unsafe path traversal characters in filename")
+                safe_name = _sanitize_filename(raw_name)
                 transfer_id = str(msg["transfer_id"])
                 expected_sha256 = str(msg["sha256"])
                 expected_size = int(msg["size"])
+                sig_b64 = msg.get("signature_b64")
+                if not isinstance(sig_b64, str):
+                    raise SignatureVerificationError("Missing sender RSA-PSS file manifest signature")
+                manifest_bytes = _file_manifest_bytes(
+                    transfer_id, safe_name, expected_size, expected_sha256
+                )
+                sender_pub = self.auth_manager.user_db.get_public_key(username)
+                if not rsa_pss_verify(sender_pub, manifest_bytes, base64.b64decode(sig_b64)):
+                    raise SignatureVerificationError("Invalid sender RSA-PSS file manifest signature")
                 fd, tmp_path_str = tempfile.mkstemp(
                     prefix=f".scs_rx_{username}_", dir=str(self.storage_dir)
                 )
@@ -742,12 +782,14 @@ class SecureChatClient:
         expected_server_id: str,
         trusted_server_pub_pem: bytes | None = None,
         registry: PublicKeyRegistry | None = None,
+        on_chat_message: Callable[[dict[str, Any]], None] | None = None,
     ) -> None:
         self.username = username
         self._private_key_pem = private_key_pem
         self.expected_server_id = expected_server_id
         self._trusted_server_pub_pem = trusted_server_pub_pem
         self._registry = registry
+        self._on_chat_message = on_chat_message
         self.channel: SecureChannel | None = None
         self._incoming: queue.Queue[dict[str, Any]] = queue.Queue()
         self._rx_thread: threading.Thread | None = None
@@ -810,6 +852,11 @@ class SecureChatClient:
             except Exception as exc:
                 self._last_error = exc
                 break
+            if msg.get("action") == "CHAT_MESSAGE" and self._on_chat_message is not None:
+                try:
+                    self._on_chat_message(msg)
+                except Exception:
+                    pass
             self._incoming.put(msg)
 
     def send_broadcast(self, text: str) -> None:
@@ -830,7 +877,7 @@ class SecureChatClient:
         return [str(u) for u in msg["users"]]
 
     def send_file(self, file_path: Path | str, timeout: float = 10.0) -> dict[str, Any]:
-        """Stream a file in encrypted chunks and await server SHA-256 ACK."""
+        """Stream a file in binary encrypted records with RSA-PSS manifest & SHA-256 ACK."""
         if self.channel is None:
             raise ProtocolError("Client is not connected")
         src = Path(file_path)
@@ -839,6 +886,10 @@ class SecureChatClient:
         transfer_id = secrets.token_hex(8)
         expected_sha256 = sha256_file(src)
         size = src.stat().st_size
+        manifest_sig = rsa_pss_sign(
+            self._private_key_pem,
+            _file_manifest_bytes(transfer_id, src.name, size, expected_sha256),
+        )
 
         self.channel.send_json(
             {
@@ -847,21 +898,17 @@ class SecureChatClient:
                 "filename": src.name,
                 "size": size,
                 "sha256": expected_sha256,
+                "signature_b64": base64.b64encode(manifest_sig).decode("ascii"),
             }
         )
         ready = self.wait_for_action("FILE_TRANSFER_READY", timeout=timeout)
         if ready.get("transfer_id") != transfer_id:
             raise ProtocolError("Transfer ID mismatch")
 
+        tid_prefix = transfer_id.encode("ascii")
         with src.open("rb") as fh:
             while chunk := fh.read(_FILE_STREAM_CHUNK):
-                self.channel.send_json(
-                    {
-                        "action": "FILE_TRANSFER_CHUNK",
-                        "transfer_id": transfer_id,
-                        "data_b64": base64.b64encode(chunk).decode("ascii"),
-                    }
-                )
+                self.channel.send_record(RECORD_FILE_CHUNK, tid_prefix + chunk)
 
         self.channel.send_json({"action": "FILE_TRANSFER_END", "transfer_id": transfer_id})
         ack = self.wait_for_action("FILE_TRANSFER_ACK", timeout=timeout)
@@ -1055,6 +1102,23 @@ class EncryptedFileVault:
         with self._lock:
             manifest = self._load_verified_manifest(master_password)
             return [VaultEntry(**entry) for entry in manifest["entries"].values()]
+
+    def remove_file(self, entry_name: str, master_password: str) -> None:
+        """Securely overwrite and delete a vault blob and update the HMAC manifest."""
+        safe_name = _sanitize_filename(entry_name)
+        with self._lock:
+            manifest = self._load_verified_manifest(master_password)
+            entry = manifest["entries"].pop(safe_name, None)
+            if entry is None:
+                raise ValidationError(f"Vault entry '{safe_name}' not found")
+            blob_path = self.blobs_dir / str(entry["blob_name"])
+            if blob_path.is_file():
+                blob_size = blob_path.stat().st_size
+                with blob_path.open("r+b") as fh:
+                    fh.write(b"\x00" * blob_size)
+                    fh.flush()
+                blob_path.unlink(missing_ok=True)
+            self._write_manifest(manifest, master_password)
 
     def rotate_vault_key(self, new_key_id: str, master_password: str) -> str:
         """Rotate the active vault AES-256 key and re-encrypt all stored vault blobs."""

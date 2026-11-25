@@ -140,3 +140,37 @@ def test_cli_subcommands_end_to_end(tmp_path: Path, capsys: pytest.CaptureFixtur
 
     # 6. verify Security error handling returns exit code 2 cleanly
     assert cli_main(["cipher", "decrypt-file", "--key-hex", key_hex, "--input", str(sample), "--output", str(dec_f)]) == 2
+
+    # 7. vault remove + keystore revoke + PublicKeyRegistry CLI
+    assert cli_main(["vault", "remove", "--dir", str(v_dir), "--name", "note.txt", "--password", "VaultPass#1"]) == 0
+    assert vault_check_empty(v_dir, "VaultPass#1") == []
+
+    assert cli_main(["keystore", "revoke", "--path", str(ks_path), "--key-id", "rsa1", "--password", "CliMaster#1"]) == 0
+
+    reg_path = tmp_path / "cli_registry.json"
+    other_priv = tmp_path / "other_priv.pem"
+    other_pub = tmp_path / "other_pub.pem"
+    assert cli_main(["pkey", "keygen", "--priv-out", str(other_priv), "--pub-out", str(other_pub)]) == 0
+    assert cli_main(["keystore", "registry-add", "--registry", str(reg_path), "--identity", "alice", "--pub", str(pub)]) == 0
+    assert cli_main(["keystore", "registry-list", "--registry", str(reg_path)]) == 0
+    assert "alice" in capsys.readouterr().out
+    assert cli_main(["keystore", "registry-verify", "--registry", str(reg_path), "--identity", "alice", "--pub", str(pub)]) == 0
+    assert "VERIFIED" in capsys.readouterr().out
+    assert cli_main(["keystore", "registry-verify", "--registry", str(reg_path), "--identity", "alice", "--pub", str(other_pub)]) == 1
+    assert "MISMATCH" in capsys.readouterr().out
+
+    # 8. __main__ entrypoint check
+    import runpy, sys
+
+    old_argv = sys.argv
+    sys.argv = ["secure_comm_suite", "cipher", "aes-edu-demo"]
+    try:
+        with pytest.raises(SystemExit) as exc_info:
+            runpy.run_module("secure_comm_suite", run_name="__main__")
+        assert exc_info.value.code == 0
+    finally:
+        sys.argv = old_argv
+
+
+def vault_check_empty(v_dir: Path, password: str) -> list:
+    return EncryptedFileVault(v_dir).list_files(password)

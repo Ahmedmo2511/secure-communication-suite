@@ -1,9 +1,9 @@
 # Software Requirements Specification (SRS) & System Design
 ## CSE461: Cryptography and Security — Secure Communication Suite
 
-**Version:** 1.0  
+**Version:** 1.1  
 **Date:** Fall 2026 (Due December 18, 2026)  
-**Team:** Team CipherGuard (`23P0375`, `23P0365`, `23P0370`)
+**Team:** Team CipherGuard (`23P0375`, `23P0365`, `23P0370`, `23P0390`)
 
 ---
 

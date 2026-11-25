@@ -96,7 +96,7 @@ def _add_header_footer(
     fp = ft.text_frame.paragraphs[0]
     _add_text_run(
         fp,
-        "Ain Shams University  |  CSE461 Cryptography & Security  |  Team CipherGuard (23P0375, 23P0365, 23P0370)",
+        "Ain Shams University  |  CSE461 Cryptography & Security  |  Team CipherGuard (23P0375, 23P0365, 23P0370, 23P0390)",
         size=9.5,
         color=MUTED,
     )
@@ -244,8 +244,8 @@ def build_presentation() -> None:
     p_tm = tf3.paragraphs[0]
     _add_text_run(
         p_tm,
-        "Team CipherGuard:   Ahmed Mostafa Gomaa (23P0375)  |  Nagy Ahmed Nagy (23P0365)  |  Abderahman Mohamed Mahmoud Salah Eldin (23P0370)",
-        size=14.5,
+        "Team CipherGuard:   Ahmed Mostafa Gomaa (23P0375)  |  Nagy Ahmed Nagy (23P0365)  |  Abderahman Mohamed Mahmoud Salah Eldin (23P0370)  |  Abdelrahman Mohamed Bahig (23P0390)",
+        size=12.5,
         color=WHITE,
         bold=True,
     )
@@ -454,8 +454,8 @@ def build_presentation() -> None:
         s10, 0.6, 1.3, 5.9, 5.45, "Multi-Client Chat & Verified File Transfer",
         [
             "Threaded TCP SecureChatServer runs ECDHE-RSA handshake + challenge-response per client.",
-            "Supports broadcast messaging, private @user routing, and live /users directory.",
-            "Chunked file upload (32 KB chunks) sanitizes filenames via Path(name).name (blocking ../ path traversal).",
+            "Supports broadcast messaging, private @user routing, live stdout callback & /users list.",
+            "Streams raw binary RECORD_FILE_CHUNK frames with RSA-PSS-signed file manifests and path-traversal guards.",
             "Stages uploads to temp files, verifies full-file SHA-256 digest before atomic move, and returns verified FILE_TRANSFER_ACK.",
             "Stress-tested with 12 simultaneous authenticated clients without drops or corruption.",
         ],
@@ -468,7 +468,7 @@ def build_presentation() -> None:
             "Randomizes blob filenames (.vault) while binding entry_name & key_id into GCM AAD.",
             "Vault index (vault_manifest.json) is authenticated with HMAC-SHA256 so metadata tampering fails loudly.",
             "extract_file() validates both GCM tag and original SHA-256 hash prior to output.",
-            "rotate_vault_key() generates a fresh AES-256 key and re-encrypts all vault entries cleanly.",
+            "rotate_vault_key() re-encrypts blobs cleanly; remove_file() zero-overwrites and unlinks blobs.",
         ],
         accent=NAVY, body_pt=12.5,
     )
@@ -480,15 +480,15 @@ def build_presentation() -> None:
     test_rows = [
         ["test_aes_educational.py", "6 / 6 PASSED", "FIPS-197 App. A.1, B, C.1 KATs + 50 random cross-checks (100% cov)"],
         ["test_block_cipher.py", "8 / 8 PASSED", "NIST 800-38D KAT, 1-bit tamper, 100-nonce worker GCM/EAX, streaming file"],
-        ["test_public_key.py", "4 / 4 PASSED", "RSA-3072 validation, OAEP tamper, probabilistic PSS, ECDH P-256"],
-        ["test_hashing.py", "4 / 4 PASSED", "FIPS 180-4 & RFC 4231 KATs, file tamper, hmac.compare_digest() spy"],
+        ["test_public_key.py", "5 / 5 PASSED", "RSA-3072 validation, OAEP tamper/limits, probabilistic PSS, ECDH P-256"],
+        ["test_hashing.py", "5 / 5 PASSED", "FIPS 180-4 & RFC 4231 KATs, file tamper, malformed inputs, compare_digest spy"],
         ["test_key_management.py", "5 / 5 PASSED", "scrypt KeyStore, AAD tamper, wrapping, MITM substitution, rotation/zero"],
         ["test_authentication.py", "3 / 3 PASSED", "No-plaintext DB, 5-attempt lockout/backoff, challenge replay & binding"],
-        ["test_internet_services.py", "4 / 4 PASSED", "MITM rejection, wire replay/reorder/drop, 12-client stress, Alice-Bob E2E"],
-        ["test_vault_and_cli.py", "2 / 2 PASSED", "EncryptedFileVault lifecycle/tamper/rotation + all CLI subcommands"],
+        ["test_internet_services.py", "5 / 5 PASSED", "MITM/replay/reorder, 12-client stress, Alice-Bob E2E, live callback & bad sig"],
+        ["test_vault_and_cli.py", "2 / 2 PASSED", "Vault lifecycle/tamper/remove + all CLI subcommands + __main__ entrypoint"],
     ]
     _add_table_slide(s11, 0.6, 1.25, 12.1, 5.5, ["Test Suite Module", "Real Outcome", "Verified Cryptographic & Security Cases"], test_rows, [2.7, 1.6, 7.8], font_pt=11.0)
-    _add_notes(s11, "Present exact real test counts and 87.9% overall statement coverage across 2,250 statements.")
+    _add_notes(s11, f"Present exact real test counts ({tests['pytest_passed']}/{tests['pytest_passed']} passed) and {tests['totals']['percent_covered']}% overall statement coverage across {tests['totals']['statements']} statements.")
 
     # Slide 12: Performance Benchmarks
     s12 = prs.slides.add_slide(blank)
@@ -498,10 +498,11 @@ def build_presentation() -> None:
     net = bench["network_channel"]
     wk = bench["encryption_worker"]
     edu_vs = bench["educational_vs_library_aes"]
+    aes_1mb = next(r for r in bench["aes_gcm_throughput"] if r["label"] == "1 MB")
     summary_bar = s12.shapes.add_textbox(Inches(0.65), Inches(6.28), Inches(12.0), Inches(0.65)).text_frame.paragraphs[0]
     _add_text_run(
         summary_bar,
-        f"Key Highlights:  AES-256-GCM Peak = 1,225 / 1,353 MB/s (1 MB)  |  EncryptionWorker = {wk['messages_per_sec']:.0f} msg/s (1 KB)  |  "
+        f"Key Highlights:  AES-256-GCM Peak = {aes_1mb['encrypt_mb_s']:,.0f} / {aes_1mb['decrypt_mb_s']:,.0f} MB/s (1 MB)  |  EncryptionWorker = {wk['messages_per_sec']:,.0f} msg/s (1 KB)  |  "
         f"ECDHE-RSA Handshake = {net['ecdhe_rsa_handshake_ms_mean']:.2f} ms (Full Login = {net['full_handshake_plus_challenge_auth_ms']:.2f} ms)  |  "
         f"PyCryptodome C AES is {edu_vs['speedup_factor']:.1f}x faster than pure Python",
         size=11.5,
@@ -563,7 +564,7 @@ def build_presentation() -> None:
         [
             "CPython immutable bytes objects cannot be zeroized in-place like mutable bytearray buffers.",
             "PublicKeyRegistry uses TOFU pinning rather than full X.509 certificate chains & OCSP.",
-            "File transfer JSON/base64 framing incurs ~33% overhead (18.56 MB/s loopback).",
+            f"Synchronous TCP record ACKs cap 1 MB signed binary transfer at {net['tcp_1mb_file_transfer_mb_s']:.2f} MB/s.",
         ],
         accent=AMBER, body_pt=12.5,
     )
@@ -571,7 +572,7 @@ def build_presentation() -> None:
         s15, 6.8, 1.3, 5.9, 2.65, "Future Roadmap",
         [
             "Hybrid Post-Quantum Key Exchange (ML-KEM-768 + X25519/P-256) & Argon2id KDF.",
-            "Binary record framing for file chunks + mlock()-backed CFFI secret buffers.",
+            "Asyncio pipelined socket I/O + mlock()-backed CFFI secret buffers.",
             "X.509 PKI certificate authority integration and GUI desktop client.",
         ],
         accent=TEAL, body_pt=12.5,
@@ -579,8 +580,8 @@ def build_presentation() -> None:
     _add_card(
         s15, 0.6, 4.2, 12.1, 2.55, "Summary & Q&A",
         [
-            "Delivered a complete 6-module Python 3.11+ Secure Communication Suite with unified CLI, educational AES-128, multi-client TCP chat, SHA-256 file transfer, and EncryptedFileVault.",
-            "Verified empirically: 36/36 pytest tests passing (87.9% coverage), real benchmarks recorded, and clean multi-phase Git history.",
+            "Delivered a complete 6-module Python 3.11+ Secure Communication Suite with unified CLI, educational AES-128, multi-client TCP chat, RSA-PSS signed binary file transfer, and EncryptedFileVault.",
+            f"Verified empirically: {tests['pytest_passed']}/{tests['pytest_passed']} pytest tests passing ({tests['totals']['percent_covered']}% coverage), real benchmarks recorded, and clean multi-phase Git history.",
             "Thank you! Questions from Prof. Ayman Bahaa Eldin & Dr. Islam Tharwat Abdel Halim are welcome.",
         ],
         accent=NAVY, body_pt=13.5,

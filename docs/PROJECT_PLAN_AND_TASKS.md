@@ -8,7 +8,8 @@
 1. Ahmed Mostafa Gomaa (`23P0375`)
 2. Nagy Ahmed Nagy (`23P0365`)
 3. Abderahman Mohamed Mahmoud Salah Eldin (`23P0370`)
-*(Explicit assumption: These three assigned members form the complete group.)*  
+4. Abdelrahman Mohamed Bahig (`23P0390`)
+*(Group of 4 students satisfying the CSE461 4–6 student group requirement.)*  
 **Submission Deadline:** Friday, December 18, 2026
 
 ---
@@ -44,13 +45,14 @@
 
 ---
 
-## 2. Team Work Breakdown (3-Member Allocation)
+## 2. Team Work Breakdown (4-Member Allocation)
 
 | Member | ID | Primary Ownership |
 | :--- | :---: | :--- |
-| **Ahmed Mostafa Gomaa** | `23P0375` | Architecture lead; `block_cipher.py`, `aes_educational.py`, `internet_services.py` (`SecureChannel`, TCP server/client), E2E integration & concurrency tests |
-| **Nagy Ahmed Nagy** | `23P0365` | `public_key.py`, `hashing.py`, `key_management.py` (`KeyStore`, rotation, `PublicKeyRegistry`, memory zeroing), benchmark suite & security test vectors |
-| **Abderahman Mohamed Mahmoud Salah Eldin** | `23P0370` | `authentication.py` (`UserDatabase`, lockout, challenge-response), `EncryptedFileVault`, `cli.py`, diagrams, final report & presentation |
+| **Ahmed Mostafa Gomaa** | `23P0375` | Phase 1 Lead; system architecture, `block_cipher.py`, `aes_educational.py` |
+| **Nagy Ahmed Nagy** | `23P0365` | Phase 2 Lead; `public_key.py`, `hashing.py`, `key_management.py` (`KeyStore`, rotation, `PublicKeyRegistry`, memory zeroing) |
+| **Abderahman Mohamed Mahmoud Salah Eldin** | `23P0370` | Phase 3 Lead; `authentication.py`, `EncryptedFileVault`, `cli.py`, diagrams & report |
+| **Abdelrahman Mohamed Bahig** | `23P0390` | Phase 4 Lead; `internet_services.py` (`SecureChannel`, multi-client chat, binary signed file transfer), concurrency tests & benchmarks |
 
 ---
 

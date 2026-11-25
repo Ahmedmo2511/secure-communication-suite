@@ -176,6 +176,25 @@ def build_parser() -> argparse.ArgumentParser:
     ks_fp = sub_ks.add_parser("fingerprint", help="Show public key SHA-256 fingerprint")
     ks_fp.add_argument("--pub", required=True)
 
+    ks_rev = sub_ks.add_parser("revoke", help="Revoke a key inside the keystore")
+    ks_rev.add_argument("--path", required=True)
+    ks_rev.add_argument("--key-id", required=True)
+    ks_rev.add_argument("--password")
+
+    ks_radd = sub_ks.add_parser("registry-add", help="Pin identity public key in PublicKeyRegistry")
+    ks_radd.add_argument("--registry", required=True)
+    ks_radd.add_argument("--identity", required=True)
+    ks_radd.add_argument("--pub", required=True)
+    ks_radd.add_argument("--allow-rotation", action="store_true")
+
+    ks_rlist = sub_ks.add_parser("registry-list", help="List pinned identities and fingerprints")
+    ks_rlist.add_argument("--registry", required=True)
+
+    ks_rver = sub_ks.add_parser("registry-verify", help="Verify public key against pinned fingerprint")
+    ks_rver.add_argument("--registry", required=True)
+    ks_rver.add_argument("--identity", required=True)
+    ks_rver.add_argument("--pub", required=True)
+
     # 5. Auth
     p_auth = sub.add_parser("auth", help="Module 5: User registration & login")
     sub_auth = p_auth.add_subparsers(dest="action", required=True)
@@ -224,6 +243,11 @@ def build_parser() -> argparse.ArgumentParser:
     v_rot.add_argument("--dir", required=True)
     v_rot.add_argument("--new-id", required=True)
     v_rot.add_argument("--password")
+
+    v_rm = sub_vault.add_parser("remove", help="Securely erase and remove a vault entry")
+    v_rm.add_argument("--dir", required=True)
+    v_rm.add_argument("--name", required=True)
+    v_rm.add_argument("--password")
 
     # 6b. Live Server / Chat / File Transfer
     p_srv = sub.add_parser("server", help="Start SecureChatServer over TCP")
@@ -385,6 +409,24 @@ def main(argv: Sequence[str] | None = None) -> int:
                 print(f"Fingerprint   : {compute_public_key_fingerprint(pub)}")
                 print(f"Safety Numbers: {compute_safety_numbers(pub)}")
                 return 0
+            if args.action == "registry-add":
+                reg = PublicKeyRegistry(args.registry)
+                fp = reg.register_public_key(
+                    args.identity,
+                    Path(args.pub).read_bytes(),
+                    allow_rotation=args.allow_rotation,
+                )
+                print(f"Pinned '{args.identity}' -> {fp}")
+                return 0
+            if args.action == "registry-list":
+                reg = PublicKeyRegistry(args.registry)
+                print(json.dumps(reg.list_identities(), indent=2))
+                return 0
+            if args.action == "registry-verify":
+                reg = PublicKeyRegistry(args.registry)
+                ok = reg.verify_public_key(args.identity, Path(args.pub).read_bytes())
+                print("VERIFIED" if ok else "MISMATCH")
+                return 0 if ok else 1
             ks = KeyStore(args.path)
             if args.action == "list":
                 print(json.dumps([asdict(m) for m in ks.list_keys()], indent=2))
@@ -409,6 +451,10 @@ def main(argv: Sequence[str] | None = None) -> int:
                 else:
                     new_meta = ks.rotate_rsa_key(args.old_id, args.new_id, pw)
                 print(f"Rotated '{args.old_id}' -> '{new_meta.key_id}'")
+                return 0
+            if args.action == "revoke":
+                ks.revoke_key(args.key_id, pw)
+                print(f"Revoked key '{args.key_id}'")
                 return 0
 
         if args.command == "auth":
@@ -458,6 +504,10 @@ def main(argv: Sequence[str] | None = None) -> int:
                 new_id = vault.rotate_vault_key(args.new_id, pw)
                 print(f"Rotated vault key to '{new_id}' and re-encrypted all entries")
                 return 0
+            if args.action == "remove":
+                vault.remove_file(args.name, pw)
+                print(f"Securely erased and removed '{args.name}' from vault")
+                return 0
 
         if args.command == "server":
             db = UserDatabase(args.db)
@@ -504,6 +554,10 @@ def main(argv: Sequence[str] | None = None) -> int:
                 Path(args.priv).read_bytes(),
                 expected_server_id=args.server_id,
                 trusted_server_pub_pem=Path(args.server_pub).read_bytes(),
+                on_chat_message=lambda msg: print(
+                    f"\n[{msg.get('from')} -> {msg.get('to')}] {msg.get('text')}",
+                    flush=True,
+                ),
             )
             client.connect(args.host, args.port)
             print(

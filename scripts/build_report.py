@@ -246,7 +246,7 @@ def _add_code_block(
     p.paragraph_format.line_spacing = 1.05
     r = p.add_run(code_text)
     r.font.name = "Consolas"
-    r.font.size = Pt(7.8)
+    r.font.size = Pt(7.4)
     r.font.color.rgb = DARK_TEXT
     if trailing_spacer:
         doc.add_paragraph().paragraph_format.space_after = Pt(4)
@@ -365,11 +365,12 @@ def build_report() -> None:
         doc,
         ["#", "Student Full Name", "University ID", "Primary Engineering Role"],
         [
-            ["1", "Ahmed Mostafa Gomaa", "23P0375", "Architecture Lead, Block Cipher & Network Services"],
-            ["2", "Nagy Ahmed Nagy", "23P0365", "RSA-3072 PKI, Hashing/HMAC, Key Management & Benchmarks"],
-            ["3", "Abderahman Mohamed Mahmoud Salah Eldin", "23P0370", "Authentication, Encrypted Vault, CLI, Diagrams & Report"],
+            ["1", "Ahmed Mostafa Gomaa", "23P0375", "Phase 1 Lead: Architecture, Block Cipher & Educational AES-128"],
+            ["2", "Nagy Ahmed Nagy", "23P0365", "Phase 2 Lead: RSA-3072 PKI, Hashing/HMAC & Key Management"],
+            ["3", "Abderahman Mohamed Mahmoud Salah Eldin", "23P0370", "Phase 3 Lead: Authentication, Encrypted Vault, CLI & Report"],
+            ["4", "Abdelrahman Mohamed Bahig", "23P0390", "Phase 4 Lead: SecureChannel, Multi-Client Services, Tests & Benchmarks"],
         ],
-        col_widths=[0.4, 2.7, 1.1, 2.3],
+        col_widths=[0.4, 2.6, 1.0, 2.5],
     )
 
     doc.add_paragraph().paragraph_format.space_after = Pt(20)
@@ -396,15 +397,23 @@ def build_report() -> None:
         doc,
         "Modern networked applications frequently suffer from catastrophic vulnerabilities not because individual cryptographic algorithms are mathematically weak, but because primitives are miscomposed: stream or authenticated block ciphers are instantiated once and reused across multiple messages, short legacy RSA keys or deterministic PKCS#1 v1.5 paddings are retained despite known padding-oracle attacks, digests are compared with short-circuit equality operators that leak timing side channels, and plaintext passwords or static long-term keys are persisted unprotected on disk. The Secure Communication Suite presented in this report addresses these systemic failures by engineering an integrated, defense-in-depth Python 3.11+ application spanning six cohesive security modules and a unified command-line interface.",
     )
+    asym = bench["asymmetric_and_kdf"]
+    net = bench["network_channel"]
+    wk = bench["encryption_worker"]
+    edu_vs = bench["educational_vs_library_aes"]
+    aes_1mb = next(r for r in bench["aes_gcm_throughput"] if r["label"] == "1 MB")
+    aes_10mb = next(r for r in bench["aes_gcm_throughput"] if r["label"] == "10 MB")
+    aes_64b = next(r for r in bench["aes_gcm_throughput"] if r["label"] == "64 B")
+
     _add_para(
         doc,
-        "Built strictly on audited implementations from PyCryptodome and the Python standard library alongside an isolated from-scratch educational AES-128 module verified against FIPS 197 test vectors, the suite pairs AES-256-GCM authenticated encryption, RSA-3072 OAEP-SHA256 key wrapping, RSA-3072 PSS-SHA256 signatures, constant-time SHA-256 and HMAC-SHA256 verification, scrypt-hardened key and credential storage, and an ephemeral P-256 ECDHE-RSA secure TCP channel with strict monotonic sequence enforcement. Multi-client encrypted chat, integrity-verified file transfer, and an encrypted at-rest file vault operate seamlessly on top of this foundation. Empirical execution of the complete 36-test pytest verification suite achieved 100% pass rate (36/36 passed, 87.9% statement coverage across 2,250 statements) while throughput benchmarks measured AES-256-GCM speeds exceeding 1,225 MB/s for 1 MB payloads and full ECDHE-RSA handshake establishment in 36.96 ms mean latency.",
+        f"Built strictly on audited implementations from PyCryptodome and the Python standard library alongside an isolated from-scratch educational AES-128 module verified against FIPS 197 test vectors, the suite pairs AES-256-GCM authenticated encryption, RSA-3072 OAEP-SHA256 key wrapping, RSA-3072 PSS-SHA256 signatures, constant-time SHA-256 and HMAC-SHA256 verification, scrypt-hardened key and credential storage, and an ephemeral P-256 ECDHE-RSA secure TCP channel with strict monotonic sequence enforcement. Multi-client encrypted chat, signed binary-chunk integrity-verified file transfer, and an encrypted at-rest file vault operate seamlessly on top of this foundation. Empirical execution of the complete {tests['pytest_passed']}-test pytest verification suite achieved a 100% pass rate ({tests['pytest_passed']}/{tests['pytest_passed']} passed, {tests['totals']['percent_covered']}% statement coverage across {tests['totals']['statements']:,} statements) while throughput benchmarks measured AES-256-GCM speeds reaching {aes_1mb['encrypt_mb_s']:,.2f} MB/s encryption ({aes_1mb['decrypt_mb_s']:,.2f} MB/s decryption) for 1 MB payloads and full ECDHE-RSA handshake establishment in {net['ecdhe_rsa_handshake_ms_mean']:.2f} ms mean latency.",
     )
 
     _add_heading(doc, "Explicit Engineering Assumptions", level=2)
     _add_para(
         doc,
-        "Where the project specification contained placeholders or left operational parameters unspecified, the engineering team adopted explicit, documented defaults. First, because the project prompt carried the placeholder [TEAM NAME], the group adopted the team designation Team CipherGuard consistently across repository metadata, documentation, and deliverables, while forming the complete group from the three assigned members (23P0375, 23P0365, and 23P0370) whereas the general syllabus sheet references four to six students. Second, the software targets Python 3.11 or newer and was built and empirically verified under CPython 3.14.9 on Windows 11 with PyCryptodome 4.6.0 (which consolidated imports exclusively into the Crypto.* namespace). Third, for local server trust bootstrapping without an external X.509 Certificate Authority, the suite adopts Trust-On-First-Use (TOFU) public key pinning inside PublicKeyRegistry backed by human-verifiable SHA-256 fingerprints and 12-digit safety numbers. Fourth, in the course skeleton EncryptionWorker bug analysis, supporting both GCM (default) and EAX modes preserves backward compatibility with the skeleton's EAX intent while upgrading confidentiality and performance to NIST SP 800-38D AES-256-GCM.",
+        "Where the project specification contained placeholders or left operational parameters unspecified, the engineering team adopted explicit, documented defaults. First, because the project prompt carried the placeholder [TEAM NAME], the group adopted the team designation Team CipherGuard consistently across repository metadata, documentation, and deliverables, with all four members (23P0375, 23P0365, 23P0370, and 23P0390) directly satisfying the CSE461 4-to-6-student group size requirement. Second, the software targets Python 3.11 or newer and was built and empirically verified under CPython 3.14.9 on Windows 11 with PyCryptodome 4.6.0 (which consolidated imports exclusively into the Crypto.* namespace). Third, for local server trust bootstrapping without an external X.509 Certificate Authority, the suite adopts Trust-On-First-Use (TOFU) public key pinning inside PublicKeyRegistry backed by human-verifiable SHA-256 fingerprints and 12-digit safety numbers. Fourth, in the course skeleton EncryptionWorker bug analysis, supporting both GCM (default) and EAX modes preserves backward compatibility with the skeleton's EAX intent while upgrading confidentiality and performance to NIST SP 800-38D AES-256-GCM.",
     )
 
     _add_heading(doc, "Table of Contents", level=1)
@@ -538,11 +547,11 @@ def build_report() -> None:
     )
     trace_rows = [
         ["US-1: Encrypt messages with a block cipher for secure transmission", "block_cipher.py (encrypt_message, decrypt_message, encrypt_file, decrypt_file, EncryptionWorker, DecryptionWorker); aes_educational.py", "test_block_cipher.py (8 tests), test_aes_educational.py (6 tests)"],
-        ["US-2: Use public-key cryptosystems to share keys securely", "public_key.py (generate_rsa_keypair, rsa_oaep_encrypt/decrypt, rsa_pss_sign/verify, ECDH P-256); key_management.py (wrap/unwrap_session_key)", "test_public_key.py (4 tests), test_key_management.py (wrapped key validation)"],
-        ["US-3: Verify message integrity using hashing functions", "hashing.py (sha256_digest/file, verify_sha256/file, hmac_sha256/file, verify_hmac_sha256 with hmac.compare_digest)", "test_hashing.py (4 tests), test_internet_services.py (file transfer SHA-256 ACK)"],
+        ["US-2: Use public-key cryptosystems to share keys securely", "public_key.py (generate_rsa_keypair, rsa_oaep_encrypt/decrypt, rsa_pss_sign/verify, ECDH P-256); key_management.py (wrap/unwrap_session_key)", "test_public_key.py (5 tests), test_key_management.py (wrapped key validation)"],
+        ["US-3: Verify message integrity using hashing functions", "hashing.py (sha256_digest/file, verify_sha256/file, hmac_sha256/file, verify_hmac_sha256 with hmac.compare_digest)", "test_hashing.py (5 tests), test_internet_services.py (file transfer SHA-256 ACK)"],
         ["US-4: Manage cryptographic keys securely", "key_management.py (KeyStore, derive_key_scrypt, PublicKeyRegistry, rotate_symmetric/rsa_key, revoke_key, secure_zero)", "test_key_management.py (5 tests covering lifecycle, AAD tamper, MITM substitution, rotation)"],
         ["US-5: Authenticate to the system for secure access", "authentication.py (UserDatabase, AuthenticationManager, register_user, authenticate_password, issue/verify_challenge_response)", "test_authentication.py (3 tests covering no-plaintext, lockout/backoff, challenge replay/binding)"],
-        ["US-6: Secure internet services with the suite", "internet_services.py (SecureChannel, SecureChatServer, SecureChatClient, EncryptedFileVault); cli.py", "test_internet_services.py (4 tests incl. 12-client concurrency & E2E), test_vault_and_cli.py (2 tests)"],
+        ["US-6: Secure internet services with the suite", "internet_services.py (SecureChannel, SecureChatServer, SecureChatClient, EncryptedFileVault); cli.py", "test_internet_services.py (5 tests incl. 12-client concurrency & E2E), test_vault_and_cli.py (2 tests)"],
     ]
     _add_table(doc, ["Official User Story", "Implementing Modules & Functions", "Verifying Automated Tests"], trace_rows, col_widths=[1.8, 2.5, 2.2])
 
@@ -627,7 +636,7 @@ def build_report() -> None:
     _add_figure(doc, "fig4_handshake_sequence.png", "Figure 4: Authenticated ECDHE-RSA handshake, HKDF key schedule, and monotonic sequence record layer.")
     _add_para(
         doc,
-        "Every subsequent record transmitted via send_record() pairs a fresh 12-byte GCM nonce with AAD = b'SCS-REC-v1' || session_id || uint64(seq_no) || uint8(record_type). On receipt, recv_record() compares wire_seq == self._recv_seq before incrementing state, raising ReplayOrReorderError immediately upon duplicated, dropped, or swapped packets, and raising DecryptionError on any bit modification without advancing _recv_seq. Built atop SecureChannel, SecureChatServer accepts concurrent client threads, enforces channel-bound challenge-response authentication, routes broadcast and direct @user messages, and processes chunked binary file uploads with Path(name).name path-traversal sanitization and server-side SHA-256 verification before emitting FILE_TRANSFER_ACK. For data at rest, EncryptedFileVault stores files inside randomized .vault blobs encrypted with AES-256-GCM under a KeyStore-protected key, signs the JSON index with HMAC-SHA256 to catch metadata tampering, and supports rotate_vault_key() to re-encrypt every stored vault artifact cleanly.",
+        "Every subsequent record transmitted via send_record() pairs a fresh 12-byte GCM nonce with AAD = b'SCS-REC-v1' || session_id || uint64(seq_no) || uint8(record_type). On receipt, recv_record() compares wire_seq == self._recv_seq before incrementing state, raising ReplayOrReorderError immediately upon duplicated, dropped, or swapped packets, and raising DecryptionError on any bit modification without advancing _recv_seq. Built atop SecureChannel, SecureChatServer accepts concurrent client threads, enforces channel-bound challenge-response authentication, routes broadcast and direct @user messages (with live stdout callback support in interactive chat), and processes RSA-PSS-signed binary RECORD_FILE_CHUNK file uploads with strict path-traversal rejection and server-side SHA-256 verification before emitting FILE_TRANSFER_ACK. For data at rest, EncryptedFileVault stores files inside randomized .vault blobs encrypted with AES-256-GCM under a KeyStore-protected key, signs the JSON index with HMAC-SHA256 to catch metadata tampering, supports rotate_vault_key() to re-encrypt every stored vault artifact cleanly, and provides secure zero-overwrite erasure via remove_file().",
     )
 
     # ===================== SECTION 4: EXPLICIT PHASE 1-4 QUESTIONS =====================
@@ -686,7 +695,7 @@ def build_report() -> None:
     )
     _add_para(
         doc,
-        "Q2. What types of tests were conducted on the suite? We executed 36 automated pytest tests covering official Known-Answer Tests (FIPS 197 Appendices A.1/B/C.1, NIST SP 800-38D Case 14, FIPS 180-4, RFC 4231), 50-iteration random cross-checks against PyCryptodome, round-trip and multi-chunk file tests, 1-bit flip tamper tests on ciphertext/tag/nonce/AAD/signatures/keystore metadata/vault manifest, 100-message worker nonce-uniqueness tests, MITM server substitution tests, wire replay/reordering/drop tests, lockout & recovery tests, 12-client concurrent stress tests, CLI subcommand tests, and a full end-to-end two-client chat and file-transfer scenario.",
+        f"Q2. What types of tests were conducted on the suite? We executed {tests['pytest_passed']} automated pytest tests covering official Known-Answer Tests (FIPS 197 Appendices A.1/B/C.1, NIST SP 800-38D Case 14, FIPS 180-4, RFC 4231), 50-iteration random cross-checks against PyCryptodome, round-trip and multi-chunk file tests, 1-bit flip tamper tests on ciphertext/tag/nonce/AAD/signatures/keystore metadata/vault manifest, 100-message worker nonce-uniqueness tests, MITM server substitution tests, wire replay/reordering/drop tests, forged file manifest signature & path-traversal rejection tests, lockout & recovery tests, 12-client concurrent stress tests, CLI subcommand & __main__ entrypoint tests, and a full end-to-end two-client chat and file-transfer scenario.",
     )
     _add_para(
         doc,
@@ -727,7 +736,7 @@ def build_report() -> None:
     _add_heading(doc, "5.2 Throughput and Latency Benchmark Analysis", level=2)
     _add_para(
         doc,
-        f"Benchmarks were executed using examples/benchmark.py on Python {bench['environment']['python_version']} ({bench['environment']['platform']}, {bench['environment']['processor']}). As summarized in Table 5.2 and plotted in Figure 6, per-call nonce generation and Python object wrapping dominate fixed overhead at tiny payloads (0.0684 ms for 64 B, yielding 0.89 MB/s), after which AES-256-GCM throughput scales rapidly across hardware-accelerated blocks to peak at 1,225.09 MB/s encryption and 1,353.35 MB/s decryption for 1 MB buffers (1,183.97 MB/s and 1,324.09 MB/s at 10 MB). Concurrently, the thread-safe EncryptionWorker encrypted 1,000 queued 1 KB messages in 0.0718 s (13,934.5 messages/s) while allocating an isolated cipher and random nonce for every frame. Contrasting educational pure-Python AES-128 (724.8 us/block) against PyCryptodome C AES (12.71 us/block including cipher instantiation) demonstrates a measured 57.0x per-block speedup, underscoring why production systems must never use interpreted pure-Python ciphers.",
+        f"Benchmarks were executed using examples/benchmark.py on Python {bench['environment']['python_version']} ({bench['environment']['platform']}, {bench['environment']['processor']}). As summarized in Table 5.2 and plotted in Figure 6, per-call nonce generation and Python object wrapping dominate fixed overhead at tiny payloads ({aes_64b['encrypt_ms']:.4f} ms for 64 B, yielding {aes_64b['encrypt_mb_s']:.2f} MB/s), after which AES-256-GCM throughput scales rapidly across hardware-accelerated blocks to peak at {aes_1mb['encrypt_mb_s']:,.2f} MB/s encryption and {aes_1mb['decrypt_mb_s']:,.2f} MB/s decryption for 1 MB buffers ({aes_10mb['encrypt_mb_s']:,.2f} MB/s and {aes_10mb['decrypt_mb_s']:,.2f} MB/s at 10 MB). Concurrently, the thread-safe EncryptionWorker encrypted {wk['messages']:,} queued 1 KB messages in {wk['elapsed_s']:.4f} s ({wk['messages_per_sec']:,.1f} messages/s) while allocating an isolated cipher and random nonce for every frame. Contrasting educational pure-Python AES-128 ({edu_vs['educational_python_us_per_block']:.2f} us/block) against PyCryptodome C AES ({edu_vs['pycryptodome_c_us_per_block']:.2f} us/block including cipher instantiation) demonstrates a measured {edu_vs['speedup_factor']:.1f}x per-block speedup, underscoring why production systems must never use interpreted pure-Python ciphers.",
     )
     aes_tbl_rows = [
         [
@@ -747,18 +756,14 @@ def build_report() -> None:
         col_widths=[1.1, 0.9, 1.1, 1.1, 1.15, 1.15],
     )
 
-    asym = bench["asymmetric_and_kdf"]
-    net = bench["network_channel"]
-    wk = bench["encryption_worker"]
-    edu_vs = bench["educational_vs_library_aes"]
     asym_rows = [
         ["RSA-3072 Keypair Generation", f"{asym['rsa3072_keygen_ms_mean']:.2f} ms", "Provisioning / rotation only"],
         ["RSA-3072 OAEP-SHA256 Encrypt / Decrypt", f"{asym['rsa3072_oaep_encrypt_ms_mean']:.3f} ms / {asym['rsa3072_oaep_decrypt_ms_mean']:.3f} ms", "Asymmetric e=65537 speed vs. CRT private op"],
         ["RSA-3072 PSS-SHA256 Sign / Verify", f"{asym['rsa3072_pss_sign_ms_mean']:.3f} ms / {asym['rsa3072_pss_verify_ms_mean']:.3f} ms", "Invoked once per handshake & challenge login"],
-        ["scrypt KDF (N=16384, r=8, p=1)", f"{asym['scrypt_16384_ms_mean']:.2f} ms", "Interactive ~60 ms login cost, costly to GPU brute force"],
+        ["scrypt KDF (N=16384, r=8, p=1)", f"{asym['scrypt_16384_ms_mean']:.2f} ms", "Interactive ~71 ms login cost, costly to GPU brute force"],
         ["ECDHE-RSA Handshake (Mean / P95)", f"{net['ecdhe_rsa_handshake_ms_mean']:.2f} ms / {net['ecdhe_rsa_handshake_ms_p95']:.2f} ms", "Includes P-256 ECDH, RSA-PSS, HKDF & Finished"],
         ["Full Connect + Challenge-Response Login", f"{net['full_handshake_plus_challenge_auth_ms']:.2f} ms", "End-to-end TCP connection to AUTH_OK"],
-        ["1 MB TCP File Transfer + SHA-256 ACK", f"{net['tcp_1mb_file_transfer_ms']:.2f} ms ({net['tcp_1mb_file_transfer_mb_s']:.2f} MB/s)", "32 KB JSON/base64 chunks over SecureChannel"],
+        ["1 MB TCP File Transfer + RSA-PSS & SHA-256", f"{net['tcp_1mb_file_transfer_ms']:.2f} ms ({net['tcp_1mb_file_transfer_mb_s']:.2f} MB/s)", "32 KB binary RECORD_FILE_CHUNK frames over SecureChannel"],
         ["EncryptionWorker (1,000 x 1 KB GCM)", f"{wk['elapsed_s']*1000:.2f} ms ({wk['messages_per_sec']:.1f} msg/s)", "Fresh random nonce + AES.new per message"],
         ["Educational AES-128 vs. PyCryptodome", f"{edu_vs['educational_python_us_per_block']:.2f} us vs {edu_vs['pycryptodome_c_us_per_block']:.2f} us", f"{edu_vs['speedup_factor']:.1f}x native C advantage"],
     ]
@@ -779,13 +784,13 @@ def build_report() -> None:
     _add_heading(doc, "5.4 Honest Limitations and Future Work", level=2)
     _add_para(
         doc,
-        "A rigorous security assessment must acknowledge structural boundaries. First, within CPython's managed memory runtime, immutable bytes objects (such as intermediate plaintext returns or PEM bytes yielded by PyCryptodome) cannot be overwritten in-place once created, so residual copies may persist in process heap until garbage collected; although our implementation encapsulates sensitive derived keys inside mutable bytearray buffers cleared via secure_zero(), transitioning ultra-sensitive secret vaults to CFFI/ctypes-managed mlock() pages would strengthen memory hygiene further. Second, PublicKeyRegistry currently operates under a Trust-On-First-Use (TOFU) pinning model reinforced by safety-number verification rather than hierarchical X.509 certificate chains and OCSP/CRL revocation, which would be a natural next extension for enterprise deployments. Third, file transfer currently streams 32 KB binary chunks base64-encoded inside JSON application records (achieving 18.56 MB/s over loopback TCP); adopting binary record types for file chunks would eliminate the ~33% base64 overhead and raise transfer throughput substantially. Finally, adopting hybrid ML-KEM-768 + P-256 key establishment alongside Argon2id would future-proof the suite against store-now-decrypt-later quantum adversaries.",
+        "A rigorous security assessment must acknowledge structural boundaries. First, within CPython's managed memory runtime, immutable bytes objects (such as intermediate plaintext returns or PEM bytes yielded by PyCryptodome) cannot be overwritten in-place once created, so residual copies may persist in process heap until garbage collected; although our implementation encapsulates sensitive derived keys inside mutable bytearray buffers cleared via secure_zero(), transitioning ultra-sensitive secret vaults to CFFI/ctypes-managed mlock() pages would strengthen memory hygiene further. Second, PublicKeyRegistry currently operates under a Trust-On-First-Use (TOFU) pinning model reinforced by safety-number verification rather than hierarchical X.509 certificate chains and OCSP/CRL revocation, which would be a natural next extension for enterprise deployments. Third, while file transfer now streams raw binary RECORD_FILE_CHUNK frames with RSA-PSS manifest signatures (eliminating base64 bloat), single-threaded synchronous record acknowledgments still limit loopback transfer throughput compared to pipelined asynchronous I/O. Finally, adopting hybrid ML-KEM-768 + P-256 key establishment alongside Argon2id would future-proof the suite against store-now-decrypt-later quantum adversaries.",
     )
 
     _add_heading(doc, "5.5 Conclusions", level=2)
     _add_para(
         doc,
-        "The Secure Communication Suite demonstrates how foundational cryptographic primitives—AES-256-GCM, RSA-3072 OAEP/PSS, ECDHE P-256, SHA-256, HMAC-SHA256, HKDF, and scrypt—compose cleanly into resilient real-world software when guided by strict protocol discipline. By diagnosing and repairing the stateful cipher-reuse defect in the course skeleton, separating educational AES-128 inspection from hardware-accelerated production paths, binding identities and sequence numbers throughout both storage and network layers, and verifying every defense empirically across 36 automated tests and repeatable benchmarks, Team CipherGuard delivered a complete, production-structured security application satisfying all CSE461 technical and academic requirements.",
+        f"The Secure Communication Suite demonstrates how foundational cryptographic primitives—AES-256-GCM, RSA-3072 OAEP/PSS, ECDHE P-256, SHA-256, HMAC-SHA256, HKDF, and scrypt—compose cleanly into resilient real-world software when guided by strict protocol discipline. By diagnosing and repairing the stateful cipher-reuse defect in the course skeleton, separating educational AES-128 inspection from hardware-accelerated production paths, binding identities and sequence numbers throughout both storage and network layers, and verifying every defense empirically across {tests['pytest_passed']} automated tests and repeatable benchmarks, Team CipherGuard delivered a complete, production-structured security application satisfying all CSE461 technical and academic requirements.",
     )
 
     # ===================== REFERENCES =====================
@@ -829,6 +834,16 @@ def build_report() -> None:
             _extract_snippet(path, s, e),
             trailing_spacer=(idx < len(listings) - 1),
         )
+
+    # Compress Word's mandatory final paragraph after the trailing table so no blank page occurs
+    if doc.paragraphs:
+        tail = doc.paragraphs[-1]
+        tail.paragraph_format.space_before = Pt(0)
+        tail.paragraph_format.space_after = Pt(0)
+        tail.paragraph_format.line_spacing = Pt(1)
+        if not tail.runs:
+            r_tail = tail.add_run("")
+            r_tail.font.size = Pt(1)
 
     doc.save(str(DOCX_PATH))
     print(f"Saved Word report -> {DOCX_PATH}")
