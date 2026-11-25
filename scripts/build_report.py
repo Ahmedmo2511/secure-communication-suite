@@ -828,15 +828,15 @@ def build_report() -> None:
         ("Listing A.6 — Module 5: Anti-Enumeration scrypt & Challenge-Response (src/secure_comm_suite/authentication.py)", "src/secure_comm_suite/authentication.py", 300, 405),
         ("Listing A.7 — Module 6: SecureChannel Anti-Replay AES-256-GCM Record Layer (src/secure_comm_suite/internet_services.py)", "src/secure_comm_suite/internet_services.py", 178, 277),
     ]
-    for idx, (title, path, s, e) in enumerate(listings):
+    for title, path, s, e in listings:
         _add_code_block(
             doc,
             title,
             _extract_snippet(path, s, e),
-            trailing_spacer=(idx < len(listings) - 1),
+            trailing_spacer=True,
         )
 
-    # Compress Word's mandatory final paragraph after the trailing table so no blank page occurs
+    # Compress the trailing paragraph after the final table so no blank page occurs
     if doc.paragraphs:
         tail = doc.paragraphs[-1]
         tail.paragraph_format.space_before = Pt(0)
