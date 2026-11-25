@@ -59,16 +59,16 @@
 - [x] **T1.1** Inspect environment, dependencies, and official CSE461 specification PDF.
 - [x] **T1.2** Initialize Git repository and create `.gitignore`, `pyproject.toml`, `requirements.txt`.
 - [x] **T1.3** Author written Project Plan (`docs/PROJECT_PLAN_AND_TASKS.md`) and SRS/Design (`docs/SRS_AND_DESIGN.md`).
-- [ ] **T2.1** Implement `exceptions.py`, `block_cipher.py` (AES-256-GCM + repaired `EncryptionWorker` / `DecryptionWorker`), and `aes_educational.py`.
-- [ ] **T2.2** Implement `public_key.py` (RSA-3072 OAEP/PSS + ECDH P-256) and `hashing.py` (SHA-256 + HMAC-SHA256 + constant-time checks).
-- [ ] **T2.3** Write and run Phase 2 pytest tests (KATs, round-trips, tamper, worker stress tests) and commit Phase 2.
-- [ ] **T3.1** Implement `key_management.py` (`KeyStore`, `scrypt`, key wrapping, `PublicKeyRegistry`, rotation, `secure_zero`).
-- [ ] **T3.2** Implement `authentication.py` (`UserDatabase`, lockout/backoff, channel-bound RSA-PSS challenge-response).
-- [ ] **T3.3** Write and run Phase 3 pytest tests and commit Phase 3.
-- [ ] **T4.1** Implement `internet_services.py` (`SecureChannel`, multi-client chat & file transfer, `EncryptedFileVault`) and `cli.py`.
-- [ ] **T4.2** Write Phase 4 tests (replay, reordering, MITM, 12-client concurrency, full E2E, CLI) and run full `pytest --cov`.
-- [ ] **T4.3** Build and run `examples/benchmark.py` and `examples/demo_walkthrough.py`; record real measurements; commit Phase 4.
-- [ ] **T4.4** Generate architecture/UML/sequence/benchmark diagrams and `docs/LIVE_DEMO_SCRIPT.md`.
+- [x] **T2.1** Implement `exceptions.py`, `block_cipher.py` (AES-256-GCM + repaired `EncryptionWorker` / `DecryptionWorker`), and `aes_educational.py`.
+- [x] **T2.2** Implement `public_key.py` (RSA-3072 OAEP/PSS + ECDH P-256) and `hashing.py` (SHA-256 + HMAC-SHA256 + constant-time checks).
+- [x] **T2.3** Write and run Phase 2 pytest tests (KATs, round-trips, tamper, worker stress tests) and commit Phase 2.
+- [x] **T3.1** Implement `key_management.py` (`KeyStore`, `scrypt`, key wrapping, `PublicKeyRegistry`, rotation, `secure_zero`).
+- [x] **T3.2** Implement `authentication.py` (`UserDatabase`, lockout/backoff, channel-bound RSA-PSS challenge-response).
+- [x] **T3.3** Write and run Phase 3 pytest tests and commit Phase 3.
+- [x] **T4.1** Implement `internet_services.py` (`SecureChannel`, multi-client chat & file transfer, `EncryptedFileVault`) and `cli.py`.
+- [x] **T4.2** Write Phase 4 tests (replay, reordering, MITM, 12-client concurrency, full E2E, CLI) and run full `pytest --cov`.
+- [x] **T4.3** Build and run `examples/benchmark.py` and `examples/demo_walkthrough.py`; record real measurements; commit Phase 4.
+- [x] **T4.4** Generate architecture/UML/sequence/benchmark diagrams and `docs/LIVE_DEMO_SCRIPT.md`.
 - [ ] **T4.5** Author final Word report, export to PDF via Microsoft Word COM, build 15-slide `.pptx` presentation, and package clean submission `.zip`.
 
 ---
