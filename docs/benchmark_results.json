@@ -1,0 +1,89 @@
+{
+  "environment": {
+    "python_version": "3.14.9",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "processor": "Intel64 Family 6 Model 141 Stepping 1, GenuineIntel"
+  },
+  "aes_gcm_throughput": [
+    {
+      "size_bytes": 64,
+      "label": "64 B",
+      "iterations": 400,
+      "encrypt_ms": 0.0684,
+      "decrypt_ms": 0.069,
+      "encrypt_mb_s": 0.89,
+      "decrypt_mb_s": 0.88
+    },
+    {
+      "size_bytes": 1024,
+      "label": "1 KB",
+      "iterations": 400,
+      "encrypt_ms": 0.0686,
+      "decrypt_ms": 0.0683,
+      "encrypt_mb_s": 14.24,
+      "decrypt_mb_s": 14.3
+    },
+    {
+      "size_bytes": 16384,
+      "label": "16 KB",
+      "iterations": 400,
+      "encrypt_ms": 0.0754,
+      "decrypt_ms": 0.075,
+      "encrypt_mb_s": 207.12,
+      "decrypt_mb_s": 208.37
+    },
+    {
+      "size_bytes": 65536,
+      "label": "64 KB",
+      "iterations": 80,
+      "encrypt_ms": 0.1001,
+      "decrypt_ms": 0.0981,
+      "encrypt_mb_s": 624.06,
+      "decrypt_mb_s": 637.22
+    },
+    {
+      "size_bytes": 1048576,
+      "label": "1 MB",
+      "iterations": 80,
+      "encrypt_ms": 0.8163,
+      "decrypt_ms": 0.7389,
+      "encrypt_mb_s": 1225.09,
+      "decrypt_mb_s": 1353.35
+    },
+    {
+      "size_bytes": 10485760,
+      "label": "10 MB",
+      "iterations": 12,
+      "encrypt_ms": 8.4462,
+      "decrypt_ms": 7.5523,
+      "encrypt_mb_s": 1183.97,
+      "decrypt_mb_s": 1324.09
+    }
+  ],
+  "encryption_worker": {
+    "messages": 1000,
+    "payload_bytes": 1024,
+    "elapsed_s": 0.0718,
+    "messages_per_sec": 13934.5
+  },
+  "educational_vs_library_aes": {
+    "educational_python_us_per_block": 724.8,
+    "pycryptodome_c_us_per_block": 12.71,
+    "speedup_factor": 57.0
+  },
+  "asymmetric_and_kdf": {
+    "rsa3072_keygen_ms_mean": 792.59,
+    "rsa3072_oaep_encrypt_ms_mean": 0.483,
+    "rsa3072_oaep_decrypt_ms_mean": 29.355,
+    "rsa3072_pss_sign_ms_mean": 29.388,
+    "rsa3072_pss_verify_ms_mean": 0.52,
+    "scrypt_16384_ms_mean": 59.85
+  },
+  "network_channel": {
+    "ecdhe_rsa_handshake_ms_mean": 36.96,
+    "ecdhe_rsa_handshake_ms_p95": 38.06,
+    "full_handshake_plus_challenge_auth_ms": 77.33,
+    "tcp_1mb_file_transfer_ms": 53.87,
+    "tcp_1mb_file_transfer_mb_s": 18.56
+  }
+}

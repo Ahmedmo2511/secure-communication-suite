@@ -135,6 +135,14 @@ def test_key_rotation_and_expiry_lifecycle(tmp_path: Path) -> None:
     assert k2_meta.rotated_from == "k1"
     assert ks.get_metadata("k1").status == "rotated"
 
+    # Also test RSA key rotation & revocation lifecycle
+    ks.create_rsa_keypair("rsa_v1", "RotatePass#2026")
+    rsa_v2 = ks.rotate_rsa_key("rsa_v1", "rsa_v2", "RotatePass#2026")
+    assert rsa_v2.rotated_from == "rsa_v1"
+    ks.revoke_key("rsa_v1", "RotatePass#2026")
+    with pytest.raises(KeyExpiredError):
+        ks.get_key_secret("rsa_v1", "RotatePass#2026", allow_retired_for_decryption=True)
+
     # Retired key blocked for normal active use, allowed for archival decryption
     with pytest.raises(KeyExpiredError):
         ks.get_key_secret("k1", "RotatePass#2026")

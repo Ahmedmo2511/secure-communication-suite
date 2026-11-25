@@ -1,0 +1,80 @@
+{
+  "pytest_passed": 36,
+  "pytest_failed": 0,
+  "pytest_warnings": 0,
+  "pytest_duration_s": 17.59,
+  "totals": {
+    "statements": 2250,
+    "covered": 1977,
+    "missing": 273,
+    "percent_covered": 87.9
+  },
+  "files": {
+    "src\\secure_comm_suite\\__init__.py": {
+      "statements": 3,
+      "covered": 3,
+      "missing": 0,
+      "percent_covered": 100.0
+    },
+    "src\\secure_comm_suite\\__main__.py": {
+      "statements": 4,
+      "covered": 0,
+      "missing": 4,
+      "percent_covered": 0.0
+    },
+    "src\\secure_comm_suite\\aes_educational.py": {
+      "statements": 147,
+      "covered": 147,
+      "missing": 0,
+      "percent_covered": 100.0
+    },
+    "src\\secure_comm_suite\\authentication.py": {
+      "statements": 229,
+      "covered": 210,
+      "missing": 19,
+      "percent_covered": 91.7
+    },
+    "src\\secure_comm_suite\\block_cipher.py": {
+      "statements": 262,
+      "covered": 236,
+      "missing": 26,
+      "percent_covered": 90.1
+    },
+    "src\\secure_comm_suite\\cli.py": {
+      "statements": 357,
+      "covered": 313,
+      "missing": 44,
+      "percent_covered": 87.7
+    },
+    "src\\secure_comm_suite\\exceptions.py": {
+      "statements": 16,
+      "covered": 16,
+      "missing": 0,
+      "percent_covered": 100.0
+    },
+    "src\\secure_comm_suite\\hashing.py": {
+      "statements": 103,
+      "covered": 79,
+      "missing": 24,
+      "percent_covered": 76.7
+    },
+    "src\\secure_comm_suite\\internet_services.py": {
+      "statements": 640,
+      "covered": 552,
+      "missing": 88,
+      "percent_covered": 86.2
+    },
+    "src\\secure_comm_suite\\key_management.py": {
+      "statements": 387,
+      "covered": 336,
+      "missing": 51,
+      "percent_covered": 86.8
+    },
+    "src\\secure_comm_suite\\public_key.py": {
+      "statements": 102,
+      "covered": 85,
+      "missing": 17,
+      "percent_covered": 83.3
+    }
+  }
+}
