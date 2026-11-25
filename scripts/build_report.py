@@ -857,24 +857,38 @@ def export_to_pdf_via_word_com() -> None:
     word.Visible = False
     word.DisplayAlerts = 0
     doc = None
+    tmp_pdf = OUT_DIR / ".tmp_report_export.pdf"
+    fallback_pdf = OUT_DIR / "CSE461_Secure_Communication_Suite_Report_v2.pdf"
     try:
-        doc = word.Documents.Open(str(DOCX_PATH.resolve()), ReadOnly=True)
+        tmp_pdf.unlink(missing_ok=True)
+        doc = word.Documents.Open(str(DOCX_PATH.resolve()), ReadOnly=False)
         doc.Fields.Update()
-        # Update Table of Contents if present
         for toc in doc.TablesOfContents:
             toc.Update()
         # 17 = wdExportFormatPDF
         doc.ExportAsFixedFormat(
-            OutputFileName=str(PDF_PATH.resolve()),
+            OutputFileName=str(tmp_pdf.resolve()),
             ExportFormat=17,
             OpenAfterExport=False,
             OptimizeFor=0,
         )
-        print(f"Exported PDF report -> {PDF_PATH}")
     finally:
         if doc is not None:
             doc.Close(False)
         word.Quit()
+
+    try:
+        import os
+
+        os.replace(tmp_pdf, PDF_PATH)
+        print(f"Exported PDF report -> {PDF_PATH}")
+    except PermissionError:
+        import os
+
+        os.replace(tmp_pdf, fallback_pdf)
+        print(
+            f"NOTE: {PDF_PATH.name} is open in another app; exported updated PDF -> {fallback_pdf}"
+        )
 
 
 if __name__ == "__main__":
