@@ -69,7 +69,7 @@
 - [x] **T4.2** Write Phase 4 tests (replay, reordering, MITM, 12-client concurrency, full E2E, CLI) and run full `pytest --cov`.
 - [x] **T4.3** Build and run `examples/benchmark.py` and `examples/demo_walkthrough.py`; record real measurements; commit Phase 4.
 - [x] **T4.4** Generate architecture/UML/sequence/benchmark diagrams and `docs/LIVE_DEMO_SCRIPT.md`.
-- [ ] **T4.5** Author final Word report, export to PDF via Microsoft Word COM, build 15-slide `.pptx` presentation, and package clean submission `.zip`.
+- [x] **T4.5** Author final Word report, export to PDF via Microsoft Word COM, build 15-slide `.pptx` presentation, and package clean submission `.zip`.
 
 ---
 
