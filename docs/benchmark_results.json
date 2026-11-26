@@ -9,81 +9,81 @@
       "size_bytes": 64,
       "label": "64 B",
       "iterations": 400,
-      "encrypt_ms": 0.0623,
-      "decrypt_ms": 0.0619,
-      "encrypt_mb_s": 0.98,
-      "decrypt_mb_s": 0.99
+      "encrypt_ms": 0.0604,
+      "decrypt_ms": 0.0595,
+      "encrypt_mb_s": 1.01,
+      "decrypt_mb_s": 1.03
     },
     {
       "size_bytes": 1024,
       "label": "1 KB",
       "iterations": 400,
-      "encrypt_ms": 0.0653,
-      "decrypt_ms": 0.0642,
-      "encrypt_mb_s": 14.97,
-      "decrypt_mb_s": 15.21
+      "encrypt_ms": 0.0617,
+      "decrypt_ms": 0.0609,
+      "encrypt_mb_s": 15.82,
+      "decrypt_mb_s": 16.03
     },
     {
       "size_bytes": 16384,
       "label": "16 KB",
       "iterations": 400,
-      "encrypt_ms": 0.072,
-      "decrypt_ms": 0.0697,
-      "encrypt_mb_s": 217.16,
-      "decrypt_mb_s": 224.17
+      "encrypt_ms": 0.0673,
+      "decrypt_ms": 0.0667,
+      "encrypt_mb_s": 232.32,
+      "decrypt_mb_s": 234.09
     },
     {
       "size_bytes": 65536,
       "label": "64 KB",
       "iterations": 80,
-      "encrypt_ms": 0.0963,
-      "decrypt_ms": 0.0956,
-      "encrypt_mb_s": 649.23,
-      "decrypt_mb_s": 653.53
+      "encrypt_ms": 0.0868,
+      "decrypt_ms": 0.0854,
+      "encrypt_mb_s": 720.21,
+      "decrypt_mb_s": 731.58
     },
     {
       "size_bytes": 1048576,
       "label": "1 MB",
       "iterations": 80,
-      "encrypt_ms": 0.7869,
-      "decrypt_ms": 0.7223,
-      "encrypt_mb_s": 1270.76,
-      "decrypt_mb_s": 1384.41
+      "encrypt_ms": 0.6854,
+      "decrypt_ms": 0.6317,
+      "encrypt_mb_s": 1458.92,
+      "decrypt_mb_s": 1583.03
     },
     {
       "size_bytes": 10485760,
       "label": "10 MB",
       "iterations": 12,
-      "encrypt_ms": 8.8531,
-      "decrypt_ms": 7.6287,
-      "encrypt_mb_s": 1129.55,
-      "decrypt_mb_s": 1310.84
+      "encrypt_ms": 6.7899,
+      "decrypt_ms": 5.7275,
+      "encrypt_mb_s": 1472.78,
+      "decrypt_mb_s": 1745.97
     }
   ],
   "encryption_worker": {
     "messages": 1000,
     "payload_bytes": 1024,
-    "elapsed_s": 0.0696,
-    "messages_per_sec": 14367.9
+    "elapsed_s": 0.0611,
+    "messages_per_sec": 16364.3
   },
   "educational_vs_library_aes": {
-    "educational_python_us_per_block": 784.82,
-    "pycryptodome_c_us_per_block": 17.12,
-    "speedup_factor": 45.9
+    "educational_python_us_per_block": 730.29,
+    "pycryptodome_c_us_per_block": 10.88,
+    "speedup_factor": 67.1
   },
   "asymmetric_and_kdf": {
-    "rsa3072_keygen_ms_mean": 692.54,
-    "rsa3072_oaep_encrypt_ms_mean": 0.552,
-    "rsa3072_oaep_decrypt_ms_mean": 34.037,
-    "rsa3072_pss_sign_ms_mean": 34.24,
-    "rsa3072_pss_verify_ms_mean": 0.604,
-    "scrypt_16384_ms_mean": 70.66
+    "rsa3072_keygen_ms_mean": 1199.23,
+    "rsa3072_oaep_encrypt_ms_mean": 0.415,
+    "rsa3072_oaep_decrypt_ms_mean": 27.723,
+    "rsa3072_pss_sign_ms_mean": 27.889,
+    "rsa3072_pss_verify_ms_mean": 0.434,
+    "scrypt_16384_ms_mean": 50.96
   },
   "network_channel": {
-    "ecdhe_rsa_handshake_ms_mean": 37.96,
-    "ecdhe_rsa_handshake_ms_p95": 51.54,
-    "full_handshake_plus_challenge_auth_ms": 100.17,
-    "tcp_1mb_file_transfer_ms": 93.98,
-    "tcp_1mb_file_transfer_mb_s": 10.64
+    "ecdhe_rsa_handshake_ms_mean": 32.59,
+    "ecdhe_rsa_handshake_ms_p95": 32.73,
+    "full_handshake_plus_challenge_auth_ms": 75.84,
+    "tcp_1mb_file_transfer_ms": 63.08,
+    "tcp_1mb_file_transfer_mb_s": 15.85
   }
 }
