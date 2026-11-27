@@ -331,7 +331,7 @@ def build_report() -> None:
         rr.font.color.rgb = NAVY
     p1 = c1.paragraphs[0]
     p1.alignment = WD_ALIGN_PARAGRAPH.RIGHT
-    p1.add_run().add_picture(str(DIAG_DIR / "asu_logo.jpg"), width=Inches(1.15))
+    p1.add_run().add_picture(str(DIAG_DIR / "asu_foe_logo.jpg"), width=Inches(1.45))
 
     doc.add_paragraph().paragraph_format.space_after = Pt(28)
 
@@ -893,5 +893,8 @@ def export_to_pdf_via_word_com() -> None:
 
 
 if __name__ == "__main__":
+    import sys
+
     build_report()
-    export_to_pdf_via_word_com()
+    if "--export-word-pdf" in sys.argv:
+        export_to_pdf_via_word_com()

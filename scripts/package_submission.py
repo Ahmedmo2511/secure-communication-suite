@@ -29,7 +29,23 @@ _EXCLUDED_TOP_DIRS = {
     "htmlcov",
 }
 _EXCLUDED_DIR_NAMES = {"__pycache__", ".pytest_cache", ".mypy_cache", ".ruff_cache"}
-_EXCLUDED_SUFFIXES = {".pyc", ".pyo", ".key", ".pem", ".keystore", ".vault", ".enc"}
+_EXCLUDED_SUFFIXES = {
+    ".pyc",
+    ".pyo",
+    ".key",
+    ".pem",
+    ".keystore",
+    ".vault",
+    ".enc",
+    ".aux",
+    ".log",
+    ".out",
+    ".toc",
+    ".bbl",
+    ".blg",
+    ".fls",
+    ".fdb_latexmk",
+}
 _EXCLUDED_FILES = {".coverage", "coverage.json", "CSE461 Project Specification.pdf"}
 
 
@@ -38,6 +54,8 @@ def _should_exclude(rel_path: Path) -> bool:
     if not parts:
         return True
     if parts[0] in _EXCLUDED_TOP_DIRS:
+        return True
+    if len(parts) >= 3 and parts[0] == "docs" and parts[1] == "latex" and rel_path.suffix.lower() == ".pdf":
         return True
     if any(part in _EXCLUDED_DIR_NAMES for part in parts):
         return True
@@ -94,9 +112,9 @@ def write_submission_readme() -> None:
 ## Included Deliverables
 
 1. `CSE461_Secure_Communication_Suite_Report.docx` — Final Technical Report (Word).
-2. `CSE461_Secure_Communication_Suite_Report.pdf` — Final Technical Report (PDF).
+2. `CSE461_Secure_Communication_Suite_Report.pdf` — Final Documentation Report (LaTeX-compiled from `docs/latex/CSE461_Secure_Communication_Suite_Report.tex`).
 3. `CSE461_Secure_Communication_Suite_Presentation.pptx` — 15-Slide Defense Presentation with speaker notes.
-4. `Secure_Communication_Suite_Source.zip` — Complete project repository (`src/`, `tests/`, `docs/`, `examples/`, `scripts/`, `.git/`, `pyproject.toml`, `requirements.txt`, `README.md`) excluding virtual environments, caches, and runtime secret artifacts.
+4. `Secure_Communication_Suite_Source.zip` — Complete project repository (`src/`, `tests/`, `docs/`, `docs/latex/`, `examples/`, `scripts/`, `.git/`, `pyproject.toml`, `requirements.txt`, `README.md`) excluding virtual environments, caches, and runtime secret artifacts.
 5. `README.md` — This submission guide.
 
 ---
