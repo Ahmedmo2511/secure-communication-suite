@@ -111,9 +111,9 @@ def write_submission_readme() -> None:
 
 ## Included Deliverables
 
-1. `CSE461_Secure_Communication_Suite_Report.docx` — Final Technical Report (Word).
-2. `CSE461_Secure_Communication_Suite_Report.pdf` — Final Documentation Report (LaTeX-compiled from `docs/latex/CSE461_Secure_Communication_Suite_Report.tex`).
-3. `CSE461_Secure_Communication_Suite_Presentation.pptx` — 15-Slide Defense Presentation with speaker notes.
+1. `CSE461_Secure_Communication_Suite_Report.docx` — Final Project Documentation Report (Word).
+2. `CSE461_Secure_Communication_Suite_Report.pdf` — Final Project Documentation Report (LaTeX-compiled from `docs/latex/CSE461_Secure_Communication_Suite_Report.tex`).
+3. `CSE461_Secure_Communication_Suite_Presentation.pptx` — 16-Slide Defense Presentation with live demonstration capture and speaker notes.
 4. `Secure_Communication_Suite_Source.zip` — Complete project repository (`src/`, `tests/`, `docs/`, `docs/latex/`, `examples/`, `scripts/`, `.git/`, `pyproject.toml`, `requirements.txt`, `README.md`) excluding virtual environments, caches, and runtime secret artifacts.
 5. `README.md` — This submission guide.
 
@@ -126,7 +126,7 @@ cd Secure_Communication_Suite
 python -m pip install -r requirements.txt
 python -m pip install --no-build-isolation --no-deps -e .
 
-# 1. Run full automated pytest suite (39 tests) with coverage
+# 1. Run full automated pytest suite (39 tests) with statement coverage
 python -m pytest -v --cov=secure_comm_suite --cov-report=term-missing
 
 # 2. Run the full 6-module end-to-end showcase demo
@@ -136,7 +136,7 @@ python examples/demo_walkthrough.py
 python examples/benchmark.py
 ```
 
-For multi-terminal live classroom demonstration commands (chat server, clients, file transfer, and vault), see `docs/LIVE_DEMO_SCRIPT.md` inside the source archive.
+For multi-terminal live classroom demonstration commands (chat server, clients, file transfer, and vault), see `docs/LIVE_DEMO_SCRIPT.md` inside the source archive or Appendix B of the final report.
 """
     README_PATH.write_text(content, encoding="utf-8")
 

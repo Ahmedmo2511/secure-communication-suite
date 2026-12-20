@@ -646,7 +646,7 @@ def build_fig4_handshake_sequence() -> None:
         0.27,
         0.52,
         0.075,
-        "Phase Transition -> Mutual Challenge-Response Authentication (see Fig. 5)",
+        "Phase Transition -> Mutual Challenge-Response Authentication (Module 5)",
         "Bound to session_id[16B]; zero passwords transmitted",
         facecolor="#E6FFFA",
         edgecolor=TEAL,

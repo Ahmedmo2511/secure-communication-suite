@@ -2,7 +2,7 @@
   "pytest_passed": 39,
   "pytest_failed": 0,
   "pytest_warnings": 0,
-  "pytest_duration_s": 20.95,
+  "pytest_duration_s": 19.82,
   "totals": {
     "statements": 2348,
     "covered": 2100,

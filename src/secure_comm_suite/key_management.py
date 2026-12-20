@@ -149,7 +149,7 @@ def compute_public_key_fingerprint(public_key_pem: bytes) -> str:
 
 
 def compute_safety_numbers(public_key_pem: bytes) -> str:
-    """Derive a human-readable 60-bit (12-digit) verification code for out-of-band checks."""
+    """Derive a human-readable 12-digit (~40-bit) verification code for out-of-band checks."""
     fp = compute_public_key_fingerprint(public_key_pem)
     raw = sha256_digest(fp.encode("ascii"))
     groups = [

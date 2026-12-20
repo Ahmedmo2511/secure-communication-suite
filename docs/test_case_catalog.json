@@ -1,0 +1,591 @@
+[
+  {
+    "tc_id": "TC-01",
+    "nodeid": "tests/test_block_cipher.py::test_nist_sp_800_38d_aes256_gcm_kat",
+    "test_name": "test_nist_sp_800_38d_aes256_gcm_kat",
+    "module": "block_cipher.py",
+    "category": "Known-Answer Test",
+    "requirements": [
+      "FR-01"
+    ],
+    "user_story": "US-1",
+    "objective": "Verify AES-256-GCM encryption and decrypt_message against NIST SP 800-38D Test Case 14.",
+    "expected": "Ciphertext and 16-byte tag match NIST KAT exactly; decryption recovers original 16-byte zero block.",
+    "status": "PASSED",
+    "duration_s": 0.032
+  },
+  {
+    "tc_id": "TC-02",
+    "nodeid": "tests/test_block_cipher.py::test_message_round_trip_and_serialization",
+    "test_name": "test_message_round_trip_and_serialization",
+    "module": "block_cipher.py",
+    "category": "Functional",
+    "requirements": [
+      "FR-01"
+    ],
+    "user_story": "US-1",
+    "objective": "Verify AES-256-GCM message encryption with AAD, binary packet serialization, and round-trip decryption.",
+    "expected": "12-byte nonce and 16-byte tag produced; EncryptedPacket round-trips identically and recovers plaintext.",
+    "status": "PASSED",
+    "duration_s": 0.002
+  },
+  {
+    "tc_id": "TC-03",
+    "nodeid": "tests/test_block_cipher.py::test_fresh_nonce_every_encryption",
+    "test_name": "test_fresh_nonce_every_encryption",
+    "module": "block_cipher.py",
+    "category": "Security / Negative",
+    "requirements": [
+      "FR-01"
+    ],
+    "user_story": "US-1",
+    "objective": "Ensure repeated encrypt_message calls on identical plaintext generate unique CSPRNG nonces.",
+    "expected": "100 consecutive encryptions yield 100 distinct 96-bit nonces with zero reuse.",
+    "status": "PASSED",
+    "duration_s": 0.008
+  },
+  {
+    "tc_id": "TC-04",
+    "nodeid": "tests/test_block_cipher.py::test_single_bit_tamper_rejected_everywhere",
+    "test_name": "test_single_bit_tamper_rejected_everywhere",
+    "module": "block_cipher.py",
+    "category": "Security / Negative",
+    "requirements": [
+      "FR-01"
+    ],
+    "user_story": "US-1",
+    "objective": "Verify 1-bit modifications to ciphertext, GCM tag, nonce, AAD, or key are rejected.",
+    "expected": "Every tampered decryption invocation raises DecryptionError without leaking plaintext.",
+    "status": "PASSED",
+    "duration_s": 0.001
+  },
+  {
+    "tc_id": "TC-05",
+    "nodeid": "tests/test_block_cipher.py::test_streaming_file_encrypt_decrypt_and_tamper_cleanup",
+    "test_name": "test_streaming_file_encrypt_decrypt_and_tamper_cleanup",
+    "module": "block_cipher.py",
+    "category": "Functional & Security",
+    "requirements": [
+      "FR-01"
+    ],
+    "user_story": "US-1",
+    "objective": "Verify 150 KB multi-chunk file encryption/decryption with AAD and atomic cleanup upon file tampering.",
+    "expected": "Restored file matches source byte-for-byte; 1-bit tamper raises DecryptionError and deletes staging output.",
+    "status": "PASSED",
+    "duration_s": 0.038
+  },
+  {
+    "tc_id": "TC-06",
+    "nodeid": "tests/test_block_cipher.py::test_encryption_and_decryption_workers_multi_message_and_tamper[GCM]",
+    "test_name": "test_encryption_and_decryption_workers_multi_message_and_tamper[GCM]",
+    "module": "block_cipher.py",
+    "category": "Concurrency & Security",
+    "requirements": [
+      "FR-02"
+    ],
+    "user_story": "US-1",
+    "objective": "Verify repaired EncryptionWorker/DecryptionWorker in AES-256-GCM mode across 60+100 queued items.",
+    "expected": "All 60 items decrypt accurately, tampered packet yields WorkerResult(ok=False), and 100 worker nonces are unique.",
+    "status": "PASSED",
+    "duration_s": 0.037
+  },
+  {
+    "tc_id": "TC-07",
+    "nodeid": "tests/test_block_cipher.py::test_encryption_and_decryption_workers_multi_message_and_tamper[EAX]",
+    "test_name": "test_encryption_and_decryption_workers_multi_message_and_tamper[EAX]",
+    "module": "block_cipher.py",
+    "category": "Concurrency & Security",
+    "requirements": [
+      "FR-02"
+    ],
+    "user_story": "US-1",
+    "objective": "Verify skeleton-compatible AES-256-EAX mode in EncryptionWorker/DecryptionWorker across 60+100 queued items.",
+    "expected": "All 60 items decrypt accurately, tampered packet increments rejected_count, and 100 EAX nonces are unique.",
+    "status": "PASSED",
+    "duration_s": 0.088
+  },
+  {
+    "tc_id": "TC-08",
+    "nodeid": "tests/test_block_cipher.py::test_validation_errors_on_bad_inputs",
+    "test_name": "test_validation_errors_on_bad_inputs",
+    "module": "block_cipher.py",
+    "category": "Input Validation",
+    "requirements": [
+      "FR-01"
+    ],
+    "user_story": "US-1",
+    "objective": "Ensure invalid AES key sizes and malformed nonce lengths are rejected before cipher calls.",
+    "expected": "Invalid key/nonce lengths raise ValidationError deterministically.",
+    "status": "PASSED",
+    "duration_s": 0.0
+  },
+  {
+    "tc_id": "TC-09",
+    "nodeid": "tests/test_aes_educational.py::test_educational_marker_flag",
+    "test_name": "test_educational_marker_flag",
+    "module": "aes_educational.py",
+    "category": "Functional",
+    "requirements": [
+      "FR-03"
+    ],
+    "user_story": "US-1",
+    "objective": "Confirm explicit isolation flag IS_EDUCATIONAL_ONLY is enabled on the reference AES-128 module.",
+    "expected": "IS_EDUCATIONAL_ONLY evaluates strictly to True.",
+    "status": "PASSED",
+    "duration_s": 0.001
+  },
+  {
+    "tc_id": "TC-10",
+    "nodeid": "tests/test_aes_educational.py::test_fips_197_appendix_a1_key_expansion",
+    "test_name": "test_fips_197_appendix_a1_key_expansion",
+    "module": "aes_educational.py",
+    "category": "Known-Answer Test",
+    "requirements": [
+      "FR-03"
+    ],
+    "user_story": "US-1",
+    "objective": "Verify from-scratch AES-128 KeyExpansion against FIPS 197 Appendix A.1 round-key schedule.",
+    "expected": "Produces 11 16-byte round keys matching FIPS 197 Appendix A.1 at rounds 0, 1, and 10.",
+    "status": "PASSED",
+    "duration_s": 0.001
+  },
+  {
+    "tc_id": "TC-11",
+    "nodeid": "tests/test_aes_educational.py::test_fips_197_appendix_b_encrypt_decrypt_and_trace",
+    "test_name": "test_fips_197_appendix_b_encrypt_decrypt_and_trace",
+    "module": "aes_educational.py",
+    "category": "Known-Answer Test",
+    "requirements": [
+      "FR-03"
+    ],
+    "user_story": "US-1",
+    "objective": "Verify full educational AES-128 cipher, inverse cipher, and round-by-round trace against FIPS 197 Appendix B.",
+    "expected": "Ciphertext equals 3925841d02dc09fbdc118597196a0b32, inverse recovers plaintext, and trace captures all stages.",
+    "status": "PASSED",
+    "duration_s": 0.003
+  },
+  {
+    "tc_id": "TC-12",
+    "nodeid": "tests/test_aes_educational.py::test_fips_197_appendix_c1_vector",
+    "test_name": "test_fips_197_appendix_c1_vector",
+    "module": "aes_educational.py",
+    "category": "Known-Answer Test",
+    "requirements": [
+      "FR-03"
+    ],
+    "user_story": "US-1",
+    "objective": "Verify educational AES-128 encryption and decryption against FIPS 197 Appendix C.1 vector.",
+    "expected": "Ciphertext equals 69c4e0d86a7b0430d8cdb78070b4c55a and inverse decryption recovers exact plaintext.",
+    "status": "PASSED",
+    "duration_s": 0.003
+  },
+  {
+    "tc_id": "TC-13",
+    "nodeid": "tests/test_aes_educational.py::test_crosscheck_against_pycryptodome_50_random_blocks",
+    "test_name": "test_crosscheck_against_pycryptodome_50_random_blocks",
+    "module": "aes_educational.py",
+    "category": "Differential Test",
+    "requirements": [
+      "FR-03"
+    ],
+    "user_story": "US-1",
+    "objective": "Cross-check educational AES-128 against PyCryptodome C implementation across 50 random key/block pairs.",
+    "expected": "All 50 random ciphertexts match PyCryptodome exactly and decrypt back to original blocks.",
+    "status": "PASSED",
+    "duration_s": 0.111
+  },
+  {
+    "tc_id": "TC-14",
+    "nodeid": "tests/test_aes_educational.py::test_educational_aes_input_validation",
+    "test_name": "test_educational_aes_input_validation",
+    "module": "aes_educational.py",
+    "category": "Input Validation",
+    "requirements": [
+      "FR-03"
+    ],
+    "user_story": "US-1",
+    "objective": "Verify educational AES-128 rejects keys or blocks whose lengths differ from 16 bytes.",
+    "expected": "Short keys or blocks raise ValidationError on both encrypt and decrypt entry points.",
+    "status": "PASSED",
+    "duration_s": 0.001
+  },
+  {
+    "tc_id": "TC-15",
+    "nodeid": "tests/test_public_key.py::test_rsa_keypair_is_3072_bits",
+    "test_name": "test_rsa_keypair_is_3072_bits",
+    "module": "public_key.py",
+    "category": "Functional & Security",
+    "requirements": [
+      "FR-04"
+    ],
+    "user_story": "US-2",
+    "objective": "Verify RSA keypairs enforce a minimum 3072-bit modulus and extract matching public PEMs.",
+    "expected": "Generated key is 3072 bits; public PEM extraction matches; 2048-bit key generation raises ValidationError.",
+    "status": "PASSED",
+    "duration_s": 0.025
+  },
+  {
+    "tc_id": "TC-16",
+    "nodeid": "tests/test_public_key.py::test_rsa_oaep_session_key_wrap_unwrap_and_tamper",
+    "test_name": "test_rsa_oaep_session_key_wrap_unwrap_and_tamper",
+    "module": "public_key.py",
+    "category": "Functional & Security",
+    "requirements": [
+      "FR-04"
+    ],
+    "user_story": "US-2",
+    "objective": "Verify RSA-3072 OAEP-SHA256 key wrapping with domain labels and rejection of wrong keys, labels, or bit flips.",
+    "expected": "Produces 384-byte ciphertext decrypting cleanly; wrong key, label mismatch, or 1-bit flip raises DecryptionError.",
+    "status": "PASSED",
+    "duration_s": 0.131
+  },
+  {
+    "tc_id": "TC-17",
+    "nodeid": "tests/test_public_key.py::test_rsa_pss_probabilistic_signing_and_tamper",
+    "test_name": "test_rsa_pss_probabilistic_signing_and_tamper",
+    "module": "public_key.py",
+    "category": "Functional & Security",
+    "requirements": [
+      "FR-04"
+    ],
+    "user_story": "US-2",
+    "objective": "Verify RSA-3072 PSS-SHA256 probabilistic salting and rejection of wrong keys or 1-bit message/signature tampering.",
+    "expected": "Repeated signatures differ yet both verify; wrong key or 1-bit tamper returns False / raises SignatureVerificationError.",
+    "status": "PASSED",
+    "duration_s": 0.062
+  },
+  {
+    "tc_id": "TC-18",
+    "nodeid": "tests/test_public_key.py::test_ephemeral_ecdh_p256_agreement",
+    "test_name": "test_ephemeral_ecdh_p256_agreement",
+    "module": "public_key.py",
+    "category": "Functional & Security",
+    "requirements": [
+      "FR-04"
+    ],
+    "user_story": "US-2",
+    "objective": "Verify ephemeral NIST P-256 ECDH key agreement derives identical 32-byte shared secrets on both peers.",
+    "expected": "Client and server secrets match identically (32 B); passing private key as peer public key raises ValidationError.",
+    "status": "PASSED",
+    "duration_s": 0.004
+  },
+  {
+    "tc_id": "TC-19",
+    "nodeid": "tests/test_public_key.py::test_public_key_validation_edge_cases",
+    "test_name": "test_public_key_validation_edge_cases",
+    "module": "public_key.py",
+    "category": "Input Validation",
+    "requirements": [
+      "FR-04"
+    ],
+    "user_story": "US-2",
+    "objective": "Verify validation guards on empty/oversized OAEP payloads, wrong key types, and malformed PEM blobs.",
+    "expected": "All invalid payloads, public-for-private substitutions, and malformed PEM inputs raise ValidationError.",
+    "status": "PASSED",
+    "duration_s": 0.001
+  },
+  {
+    "tc_id": "TC-20",
+    "nodeid": "tests/test_hashing.py::test_fips_180_4_sha256_known_answer_vectors",
+    "test_name": "test_fips_180_4_sha256_known_answer_vectors",
+    "module": "hashing.py",
+    "category": "Known-Answer Test",
+    "requirements": [
+      "FR-05"
+    ],
+    "user_story": "US-3",
+    "objective": "Verify SHA-256 digest computation against official NIST FIPS 180-4 empty, single-block, and multi-block vectors.",
+    "expected": "Hex digests match all three FIPS 180-4 CAVP reference vectors bit-for-bit.",
+    "status": "PASSED",
+    "duration_s": 0.0
+  },
+  {
+    "tc_id": "TC-21",
+    "nodeid": "tests/test_hashing.py::test_rfc_4231_hmac_sha256_known_answer_vectors",
+    "test_name": "test_rfc_4231_hmac_sha256_known_answer_vectors",
+    "module": "hashing.py",
+    "category": "Known-Answer Test",
+    "requirements": [
+      "FR-05"
+    ],
+    "user_story": "US-3",
+    "objective": "Verify HMAC-SHA256 computation and verification against IETF RFC 4231 Test Cases 1 and 2.",
+    "expected": "Computed MACs match RFC 4231 hex vectors exactly and verify True in both hex and bytes forms.",
+    "status": "PASSED",
+    "duration_s": 0.001
+  },
+  {
+    "tc_id": "TC-22",
+    "nodeid": "tests/test_hashing.py::test_file_sha256_and_hmac_tamper_detection",
+    "test_name": "test_file_sha256_and_hmac_tamper_detection",
+    "module": "hashing.py",
+    "category": "Functional & Security",
+    "requirements": [
+      "FR-05"
+    ],
+    "user_story": "US-3",
+    "objective": "Verify streaming multi-chunk file SHA-256 and HMAC-SHA256 computation and 1-bit tamper detection.",
+    "expected": "File digests match in-memory hashes; 1-bit file mutation causes False return and IntegrityError in strict mode.",
+    "status": "PASSED",
+    "duration_s": 0.018
+  },
+  {
+    "tc_id": "TC-23",
+    "nodeid": "tests/test_hashing.py::test_constant_time_compare_digest_is_invoked",
+    "test_name": "test_constant_time_compare_digest_is_invoked",
+    "module": "hashing.py",
+    "category": "Security / Negative",
+    "requirements": [
+      "FR-05"
+    ],
+    "user_story": "US-3",
+    "objective": "Prove via monkeypatch spy that SHA-256 and HMAC-SHA256 verifiers delegate to hmac.compare_digest.",
+    "expected": "Both verification calls invoke hmac.compare_digest exactly once; empty HMAC key raises ValidationError.",
+    "status": "PASSED",
+    "duration_s": 0.001
+  },
+  {
+    "tc_id": "TC-24",
+    "nodeid": "tests/test_hashing.py::test_hashing_validation_and_malformed_inputs",
+    "test_name": "test_hashing_validation_and_malformed_inputs",
+    "module": "hashing.py",
+    "category": "Input Validation",
+    "requirements": [
+      "FR-05"
+    ],
+    "user_story": "US-3",
+    "objective": "Verify defensive handling of invalid hex strings, truncated digests, missing files, and invalid types.",
+    "expected": "Malformed hex/length returns False safely; missing files, zero chunk size, empty key, or bad types raise ValidationError.",
+    "status": "PASSED",
+    "duration_s": 0.005
+  },
+  {
+    "tc_id": "TC-25",
+    "nodeid": "tests/test_key_management.py::test_keystore_lifecycle_wrong_password_and_metadata_tamper",
+    "test_name": "test_keystore_lifecycle_wrong_password_and_metadata_tamper",
+    "module": "key_management.py",
+    "category": "Functional & Security",
+    "requirements": [
+      "FR-06"
+    ],
+    "user_story": "US-4",
+    "objective": "Verify scrypt KeyStore initialization, disk confidentiality, wrong-password rejection, and metadata AAD tamper detection.",
+    "expected": "No plaintext private key on disk; reload decrypts cleanly; wrong password or altered expires_at raises KeyStoreError.",
+    "status": "PASSED",
+    "duration_s": 0.446
+  },
+  {
+    "tc_id": "TC-26",
+    "nodeid": "tests/test_key_management.py::test_session_key_wrap_unwrap_and_signature_validation",
+    "test_name": "test_session_key_wrap_unwrap_and_signature_validation",
+    "module": "key_management.py",
+    "category": "Functional & Security",
+    "requirements": [
+      "FR-07"
+    ],
+    "user_story": "US-2",
+    "objective": "Verify RSA-OAEP session key wrapping with sender RSA-PSS signature serialization and wrong-sender rejection.",
+    "expected": "Valid envelope unwraps exact 32-byte key and zeroes buffer; mismatched sender public key raises SignatureVerificationError.",
+    "status": "PASSED",
+    "duration_s": 0.083
+  },
+  {
+    "tc_id": "TC-27",
+    "nodeid": "tests/test_key_management.py::test_public_key_registry_blocks_key_substitution",
+    "test_name": "test_public_key_registry_blocks_key_substitution",
+    "module": "key_management.py",
+    "category": "Security / Negative",
+    "requirements": [
+      "FR-08"
+    ],
+    "user_story": "US-4",
+    "objective": "Verify PublicKeyRegistry pins SHA-256 fingerprints, derives 3-group safety numbers, and blocks silent MITM key swaps.",
+    "expected": "Legitimate key verifies across persistence reload; registering Mallory's key for Alice raises KeySubstitutionError.",
+    "status": "PASSED",
+    "duration_s": 0.019
+  },
+  {
+    "tc_id": "TC-28",
+    "nodeid": "tests/test_key_management.py::test_key_rotation_and_expiry_lifecycle",
+    "test_name": "test_key_rotation_and_expiry_lifecycle",
+    "module": "key_management.py",
+    "category": "Functional & Security",
+    "requirements": [
+      "FR-09"
+    ],
+    "user_story": "US-4",
+    "objective": "Verify symmetric/RSA key rotation, revocation blocking, archival decryption opt-in, and TTL expiration enforcement.",
+    "expected": "Rotated key blocked by default but decrypts archival ciphertext when allowed; revoked or expired keys raise KeyExpiredError.",
+    "status": "PASSED",
+    "duration_s": 1.769
+  },
+  {
+    "tc_id": "TC-29",
+    "nodeid": "tests/test_key_management.py::test_ephemeral_key_buffer_zeroes_on_exit",
+    "test_name": "test_ephemeral_key_buffer_zeroes_on_exit",
+    "module": "key_management.py",
+    "category": "Security / Negative",
+    "requirements": [
+      "FR-09"
+    ],
+    "user_story": "US-4",
+    "objective": "Verify ephemeral_key_buffer wipes mutable bytearray secrets on exit and rejects immutable bytes objects.",
+    "expected": "Buffer contains all zero bytes after context exit; calling secure_zero on immutable bytes raises ValidationError.",
+    "status": "PASSED",
+    "duration_s": 0.001
+  },
+  {
+    "tc_id": "TC-30",
+    "nodeid": "tests/test_authentication.py::test_registration_no_plaintext_password_and_login",
+    "test_name": "test_registration_no_plaintext_password_and_login",
+    "module": "authentication.py",
+    "category": "Functional & Security",
+    "requirements": [
+      "FR-10"
+    ],
+    "user_story": "US-5",
+    "objective": "Verify salted scrypt registration writes zero plaintext passwords, authenticates valid users, and rejects duplicates/unknowns.",
+    "expected": "Plaintext absent from users.json; valid login succeeds; duplicate registration raises ValidationError; unknown user fails.",
+    "status": "PASSED",
+    "duration_s": 0.996
+  },
+  {
+    "tc_id": "TC-31",
+    "nodeid": "tests/test_authentication.py::test_exponential_backoff_lockout_and_recovery",
+    "test_name": "test_exponential_backoff_lockout_and_recovery",
+    "module": "authentication.py",
+    "category": "Security / Negative",
+    "requirements": [
+      "FR-11"
+    ],
+    "user_story": "US-5",
+    "objective": "Verify exponential backoff schedule (0.5s to 8s), 5-failure temporary lockout, and automatic post-expiry recovery.",
+    "expected": "Sleeps follow [0.5, 1, 2, 4, 8]s; 5th failure raises AccountLockedError blocking even valid password until expiry.",
+    "status": "PASSED",
+    "duration_s": 0.483
+  },
+  {
+    "tc_id": "TC-32",
+    "nodeid": "tests/test_authentication.py::test_challenge_response_replay_expiry_and_binding_protection",
+    "test_name": "test_challenge_response_replay_expiry_and_binding_protection",
+    "module": "authentication.py",
+    "category": "Security / Negative",
+    "requirements": [
+      "FR-12"
+    ],
+    "user_story": "US-5",
+    "objective": "Verify zero-password RSA-PSS challenge-response blocks replay, cross-session forwarding, expiry, and rogue keys.",
+    "expected": "First valid signature succeeds; replay, wrong channel_binding, expired challenge, or Mallory signature raises AuthenticationFailedError.",
+    "status": "PASSED",
+    "duration_s": 0.97
+  },
+  {
+    "tc_id": "TC-33",
+    "nodeid": "tests/test_internet_services.py::test_secure_channel_handshake_key_isolation_and_mitm_rejection",
+    "test_name": "test_secure_channel_handshake_key_isolation_and_mitm_rejection",
+    "module": "internet_services.py",
+    "category": "Integration & Security",
+    "requirements": [
+      "FR-13"
+    ],
+    "user_story": "US-6",
+    "objective": "Verify ECDHE-RSA handshake derives matching session_id, isolates directional keys, and rejects rogue server keys.",
+    "expected": "send_key != recv_key and encrypted JSON succeeds; MITM server presenting Mallory's key raises HandshakeError.",
+    "status": "PASSED",
+    "duration_s": 0.295
+  },
+  {
+    "tc_id": "TC-34",
+    "nodeid": "tests/test_internet_services.py::test_secure_channel_replay_reordering_and_bit_tamper_rejected",
+    "test_name": "test_secure_channel_replay_reordering_and_bit_tamper_rejected",
+    "module": "internet_services.py",
+    "category": "Security / Negative",
+    "requirements": [
+      "FR-14"
+    ],
+    "user_story": "US-6",
+    "objective": "Simulate an active Dolev-Yao wire attacker replaying frame 0, skipping frame 1, and flipping bits in frame 1.",
+    "expected": "Replay and reorder raise ReplayOrReorderError; bit flip raises DecryptionError without advancing _recv_seq; genuine frame 1 still succeeds.",
+    "status": "PASSED",
+    "duration_s": 0.043
+  },
+  {
+    "tc_id": "TC-35",
+    "nodeid": "tests/test_internet_services.py::test_full_end_to_end_two_clients_chat_and_file_transfer",
+    "test_name": "test_full_end_to_end_two_clients_chat_and_file_transfer",
+    "module": "internet_services.py",
+    "category": "Integration / E2E",
+    "requirements": [
+      "FR-13",
+      "FR-15",
+      "FR-16"
+    ],
+    "user_story": "US-6",
+    "objective": "Execute full Alice-and-Bob TCP lifecycle across KeyStore, UserDB, challenge-response, direct/broadcast chat, and 90 KB file transfer.",
+    "expected": "Both clients authenticate, exchange direct/broadcast messages, server returns verified=True SHA-256 ACK, and no plaintext password on disk.",
+    "status": "PASSED",
+    "duration_s": 1.202
+  },
+  {
+    "tc_id": "TC-36",
+    "nodeid": "tests/test_internet_services.py::test_concurrent_12_clients_chat_and_upload_stress",
+    "test_name": "test_concurrent_12_clients_chat_and_upload_stress",
+    "module": "internet_services.py",
+    "category": "Concurrency / Stress",
+    "requirements": [
+      "FR-13",
+      "FR-15"
+    ],
+    "user_story": "US-6",
+    "objective": "Connect 12 authenticated TCP clients simultaneously via threading.Barrier and broadcast concurrent messages.",
+    "expected": "Zero connection errors across 12 threads; client_00 receives all 12 distinct broadcast payloads intact.",
+    "status": "PASSED",
+    "duration_s": 5.205
+  },
+  {
+    "tc_id": "TC-37",
+    "nodeid": "tests/test_internet_services.py::test_chat_callback_and_signed_file_transfer_rejections",
+    "test_name": "test_chat_callback_and_signed_file_transfer_rejections",
+    "module": "internet_services.py",
+    "category": "Security / Negative",
+    "requirements": [
+      "FR-15",
+      "FR-16"
+    ],
+    "user_story": "US-6",
+    "objective": "Verify live on_chat_message callback, path-traversal filename blocking (../evil.txt), and forged RSA-PSS file manifest rejection.",
+    "expected": "Live callback fires on message; traversal filename and Mallory-signed manifest both raise ProtocolError.",
+    "status": "PASSED",
+    "duration_s": 0.274
+  },
+  {
+    "tc_id": "TC-38",
+    "nodeid": "tests/test_vault_and_cli.py::test_encrypted_file_vault_lifecycle_tamper_and_rotation",
+    "test_name": "test_encrypted_file_vault_lifecycle_tamper_and_rotation",
+    "module": "internet_services.py",
+    "category": "Functional & Security",
+    "requirements": [
+      "FR-17"
+    ],
+    "user_story": "US-6",
+    "objective": "Verify EncryptedFileVault init, confidential blob storage, extraction, wrong-password denial, key rotation, and HMAC manifest tamper detection.",
+    "expected": "Plaintext absent from .vault blob; extraction and rotated extraction match SHA-256; wrong password raises KeyStoreError; tampered manifest raises IntegrityError.",
+    "status": "PASSED",
+    "duration_s": 1.545
+  },
+  {
+    "tc_id": "TC-39",
+    "nodeid": "tests/test_vault_and_cli.py::test_cli_subcommands_end_to_end",
+    "test_name": "test_cli_subcommands_end_to_end",
+    "module": "cli.py",
+    "category": "Integration / E2E",
+    "requirements": [
+      "FR-18"
+    ],
+    "user_story": "US-6",
+    "objective": "Exercise all CLI subcommands (cipher, pkey, hash, keystore, registry, auth, vault), error exit codes, and __main__ entrypoint.",
+    "expected": "All valid subcommands return exit code 0 with verified output; mismatch returns 1; security error returns 2.",
+    "status": "PASSED",
+    "duration_s": 5.042
+  }
+]

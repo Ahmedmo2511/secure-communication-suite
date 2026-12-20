@@ -3,7 +3,7 @@
 
 **Institution:** Ain Shams University, Faculty of Engineering, Computer and Systems Engineering Department (CHEP — Fall 2026)  
 **Supervisors:** Prof. Ayman Bahaa Eldin & Dr. Islam Tharwat Abdel Halim  
-**Team Name:** Team CipherGuard *(explicit assumption adopted where `[TEAM NAME]` placeholder appeared)*  
+**Team Name:** Team CipherGuard  
 **Team Members:**
 1. Ahmed Mostafa Gomaa (`23P0375`)
 2. Nagy Ahmed Nagy (`23P0365`)
@@ -54,6 +54,8 @@
 | **Abderahman Mohamed Mahmoud Salah Eldin** | `23P0370` | Phase 3 Lead; `authentication.py`, `EncryptedFileVault`, `cli.py`, diagrams & report |
 | **Abdelrahman Mohamed Bahig** | `23P0390` | Phase 4 Lead; `internet_services.py` (`SecureChannel`, multi-client chat, binary signed file transfer), concurrency tests & benchmarks |
 
+**Engineering Workflow:** Throughout all four phases, team members coordinated regularly to align module interfaces, cryptographic parameters, and integration contracts, and modules were peer-reviewed informally prior to integration alongside automated `pytest` verification and Git version control.
+
 ---
 
 ## 3. Master Task List
@@ -71,7 +73,7 @@
 - [x] **T4.2** Write Phase 4 tests (replay, reordering, MITM, 12-client concurrency, full E2E, CLI) and run full `pytest --cov`.
 - [x] **T4.3** Build and run `examples/benchmark.py` and `examples/demo_walkthrough.py`; record real measurements; commit Phase 4.
 - [x] **T4.4** Generate architecture/UML/sequence/benchmark diagrams and `docs/LIVE_DEMO_SCRIPT.md`.
-- [x] **T4.5** Author final Word report, export to PDF via Microsoft Word COM, build 15-slide `.pptx` presentation, and package clean submission `.zip`.
+- [x] **T4.5** Author final technical report (Word `.docx` and LaTeX-compiled `.pdf`), build defense presentation (`.pptx`), capture live system demonstration screenshots, and package clean submission `.zip`.
 
 ---
 

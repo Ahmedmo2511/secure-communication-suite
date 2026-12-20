@@ -40,9 +40,9 @@ The **Secure Communication Suite (`secure_comm_suite`)** is structured into four
 | **FR-13** | Establish an authenticated `SecureChannel` via RSA-PSS-signed ECDHE (P-256) and `HKDF-SHA256`, protecting every record with AES-256-GCM bound to a strictly monotonic sequence number. | `internet_services.py` |
 | **FR-14** | Reject any replayed, dropped, reordered, or bit-tampered channel record immediately. | `internet_services.py` |
 | **FR-15** | Run a multi-client TCP secure chat server supporting simultaneous clients, broadcast messages, direct `@user` messages, and online user queries. | `internet_services.py` |
-| **FR-16** | Support chunked binary file transfer over `SecureChannel` with path-traversal sanitization and end-to-end SHA-256 integrity verification. | `internet_services.py` |
-| **FR-17** | Protect data at rest through an `EncryptedFileVault` storing AES-256-GCM encrypted files, an HMAC-authenticated manifest, and vault key rotation. | `internet_services.py` |
-| **FR-18** | Expose all six modules, vault management, server, client, and educational demo through a unified CLI (`scs` / `python -m secure_comm_suite`). | `cli.py` |
+| **FR-16** | Support chunked binary file transfer over `SecureChannel` with RSA-PSS manifest signing, path-traversal sanitization, and end-to-end SHA-256 integrity verification. | `internet_services.py` |
+| **FR-17** | Protect data at rest through an `EncryptedFileVault` storing AES-256-GCM encrypted files, an HMAC-authenticated manifest, vault key rotation, and zero-overwrite removal. | `internet_services.py` |
+| **FR-18** | Expose all six modules, vault management, key registry, server, client, and educational demo through a unified CLI (`scs` / `python -m secure_comm_suite`). | `cli.py` |
 
 ### 2.2 Non-Functional Requirements
 
@@ -65,7 +65,7 @@ We evaluate the system under a **Dolev-Yao active network adversary** capable of
 | :--- | :--- | :--- |
 | **Spoofing** | Rogue server impersonation (MITM) or spoofed client login | Server signs ECDHE key exchange with RSA-3072-PSS verified against `PublicKeyRegistry` fingerprint; client signs `session_id`-bound server nonce via RSA-PSS. |
 | **Tampering** | Bit flips in ciphertext, GCM tag, nonce, headers, files, or keystore metadata | AES-256-GCM 128-bit tags covering AAD (`seq_no`, `record_type`, `session_id`, keystore metadata); SHA-256 + HMAC-SHA256 manifest verification. |
-| **Repudiation** | Denying origin of session key wrapping or handshake parameters | RSA-3072-PSS digital signatures over wrapped key envelopes and handshake transcripts. |
+| **Repudiation** | Denying origin of session key wrapping, handshake parameters, or file uploads | RSA-3072-PSS digital signatures over wrapped key envelopes, handshake transcripts (`ServerHello`), and `FILE_TRANSFER_INIT` manifests. |
 | **Information Disclosure** | Passive sniffing, password database dump, or vault file theft | Ephemeral P-256 ECDHE forward secrecy + AES-256-GCM; per-user salted `scrypt` hashes; `scrypt`-wrapped `KeyStore` and AES-256-GCM `EncryptedFileVault`. |
 | **Denial of Service** | Brute-force password guessing, oversized socket frame OOM | Exponential backoff + 5-attempt account lockout; strict `MAX_FRAME_SIZE` (16 MiB) framing check; password length cap (1024 B). |
 | **Elevation / Replay** | Replaying captured login signatures or TCP channel packets, or reordering frames | Single-use consumed challenges bound to `session_id`; strict monotonic `_recv_seq == wire_seq` enforcement on `SecureChannel`. |

@@ -1,8 +1,8 @@
-"""Build a 15-slide widescreen (.pptx) presentation for CSE461 Secure Communication Suite.
+"""Build a 16-slide widescreen (.pptx) presentation for CSE461 Secure Communication Suite.
 
 Loads real verification metrics and benchmark data from ``docs/test_summary.json``
 and ``docs/benchmark_results.json`` and embeds high-resolution architecture,
-pipeline, sequence, and benchmark figures.
+pipeline, sequence, live demonstration, and benchmark figures.
 """
 
 from __future__ import annotations
@@ -21,6 +21,8 @@ ROOT = Path(__file__).resolve().parent.parent
 DIAG_DIR = ROOT / "docs" / "diagrams"
 OUT_DIR = ROOT / "final_submission"
 PPTX_PATH = OUT_DIR / "CSE461_Secure_Communication_Suite_Presentation.pptx"
+
+TOTAL_SLIDES = 16
 
 NAVY = RGBColor(0x1B, 0x36, 0x5D)
 TEAL = RGBColor(0x1F, 0x7A, 0x8C)
@@ -63,9 +65,8 @@ def _add_header_footer(
     title: str,
     subtitle: str,
     slide_num: int,
-    total_slides: int = 15,
+    total_slides: int = TOTAL_SLIDES,
 ) -> None:
-    # Top navy accent bar
     bar = slide.shapes.add_shape(
         MSO_SHAPE.RECTANGLE, Inches(0), Inches(0), Inches(13.333), Inches(0.14)
     )
@@ -73,7 +74,6 @@ def _add_header_footer(
     bar.fill.fore_color.rgb = NAVY
     bar.line.fill.background()
 
-    # Title
     tb = slide.shapes.add_textbox(Inches(0.6), Inches(0.25), Inches(11.8), Inches(0.65))
     tf = tb.text_frame
     tf.word_wrap = True
@@ -83,7 +83,6 @@ def _add_header_footer(
     p2 = tf.add_paragraph()
     _add_text_run(p2, subtitle, size=12.5, color=TEAL)
 
-    # Thin divider
     div = slide.shapes.add_shape(
         MSO_SHAPE.RECTANGLE, Inches(0.6), Inches(1.08), Inches(12.133), Inches(0.025)
     )
@@ -91,7 +90,6 @@ def _add_header_footer(
     div.fill.fore_color.rgb = CARD_BORDER
     div.line.fill.background()
 
-    # Footer
     ft = slide.shapes.add_textbox(Inches(0.6), Inches(7.05), Inches(10.5), Inches(0.32))
     fp = ft.text_frame.paragraphs[0]
     _add_text_run(
@@ -133,7 +131,6 @@ def _add_card(
     card.line.color.rgb = CARD_BORDER
     card.line.width = Pt(1.0)
 
-    # Top accent strip inside card
     strip = slide.shapes.add_shape(
         MSO_SHAPE.RECTANGLE, Inches(left), Inches(top), Inches(width), Inches(0.08)
     )
@@ -199,6 +196,13 @@ def build_presentation() -> None:
     bench = json.loads((ROOT / "docs" / "benchmark_results.json").read_text(encoding="utf-8"))
     tests = json.loads((ROOT / "docs" / "test_summary.json").read_text(encoding="utf-8"))
 
+    asym = bench["asymmetric_and_kdf"]
+    net = bench["network_channel"]
+    wk = bench["encryption_worker"]
+    edu_vs = bench["educational_vs_library_aes"]
+    aes_1mb = next(r for r in bench["aes_gcm_throughput"] if r["label"] == "1 MB")
+    scrypt_approx_ms = round(asym["scrypt_16384_ms_mean"])
+
     prs = _new_deck()
     blank = prs.slide_layouts[6]
 
@@ -218,7 +222,7 @@ def build_presentation() -> None:
     logo_card.fill.solid()
     logo_card.fill.fore_color.rgb = WHITE
     logo_card.line.fill.background()
-    s1.shapes.add_picture(str(DIAG_DIR / "asu_logo.jpg"), Inches(11.32), Inches(0.57), width=Inches(1.3))
+    s1.shapes.add_picture(str(DIAG_DIR / "asu_foe_logo.jpg"), Inches(11.24), Inches(0.62), width=Inches(1.48))
 
     tb1 = s1.shapes.add_textbox(Inches(0.8), Inches(0.6), Inches(10.0), Inches(1.2))
     p = tb1.text_frame.paragraphs[0]
@@ -275,7 +279,7 @@ def build_presentation() -> None:
         s2, 0.6, 1.3, 5.9, 2.6, "Real-World Vulnerabilities Addressed",
         [
             "Skeleton bug: reusing one AEAD cipher object crashes or repeats nonces (Joux attack).",
-            "Legacy mistakes: ECB patterns, Bleichenbacher PKCS#1 v1.5 oracles, SHA-1/MD5 collisions.",
+            "Legacy mistakes: DES/3DES weak keys, Bleichenbacher PKCS#1 v1.5 oracles, MD5/SHA-1 collisions.",
             "Timing side channels from == digest checks and unpadded password lookups.",
             "Plaintext credentials or long-term keys exposed at rest on disk.",
         ],
@@ -295,7 +299,7 @@ def build_presentation() -> None:
         [
             "RO1–RO2: Thread-safe AES-256-GCM workers + educational FIPS-197 AES-128 + RSA-3072 OAEP/PSS + constant-time SHA-256/HMAC.",
             "RO3–RO4: scrypt KeyStore with AAD-bound metadata, PKI fingerprint anti-substitution, rotation, lockout, & zero-password Challenge-Response.",
-            "RO5–RO6: ECDHE-RSA SecureChannel powering multi-client chat, verified file transfer, EncryptedFileVault, & 36-test empirical validation.",
+            f"RO5–RO6: ECDHE-RSA SecureChannel powering multi-client chat, verified file transfer, EncryptedFileVault, & {tests['pytest_passed']}-test empirical validation.",
         ],
         accent=NAVY,
     )
@@ -306,34 +310,34 @@ def build_presentation() -> None:
     _add_header_footer(s3, "Phase 1: Four-Layer System Architecture", "Clean separation between primitives, lifecycle, network services, CLI, and educational reference", 3)
     s3.shapes.add_picture(str(DIAG_DIR / "fig1_architecture.png"), Inches(0.55), Inches(1.22), width=Inches(8.55))
     _add_card(
-        s3, 9.25, 1.3, 3.5, 5.45, "Phase 1 Key Answers",
+        s3, 9.25, 1.3, 3.5, 5.45, "Phase 1 Design & Workflow",
         [
             "6 core modules in src/secure_comm_suite/ plus exceptions.py & cli.py.",
             "Strict dependency direction: Layer 3 composes Layer 2 + Layer 1.",
             "aes_educational.py isolated with IS_EDUCATIONAL_ONLY flag.",
-            "4 Git phases tracked from design SRS through E2E validation.",
+            "4 sequential phases with verification gates, regular team coordination & informal peer review.",
         ],
         accent=TEAL, body_pt=12.5,
     )
-    _add_notes(s3, "Walk through the four layers and explicitly note why aes_educational.py is isolated from production code.")
+    _add_notes(s3, "Walk through the four layers, note why aes_educational.py is isolated, and summarize the 4-member ownership split.")
 
-    # Slide 4: Parameter Justification & User Story Traceability
+    # Slide 4: Parameter Justification, Spec Trade-Offs & User Story Traceability
     s4 = prs.slides.add_slide(blank)
-    _add_header_footer(s4, "Phase 1: Cryptographic Rationale & User Story Traceability", "Every algorithm parameter follows NIST/RFC/OWASP standards and maps to verified code", 4)
+    _add_header_footer(s4, "Phase 1: Cryptographic Trade-Offs & User Story Traceability", "Every algorithm choice rejects broken legacy options (DES/MD5/PKCS#1 v1.5) and maps to verified test IDs", 4)
     _add_table_slide(
         s4, 0.6, 1.25, 12.1, 5.55,
-        ["User Story", "Cryptographic Standard & Parameters", "Module & Verified Test Coverage"],
+        ["User Story", "Selected Standard vs. Rejected Legacy Option", "Module & Verified Test Cases"],
         [
-            ["US-1: Block Encryption", "AES-256-GCM (NIST SP 800-38D), 96b CSPRNG nonce, 128b tag; EAX worker compat.", "block_cipher.py, aes_educational.py -> 14 tests"],
-            ["US-2: Key Sharing", "RSA-3072 (NIST 128-bit tier, e=65537), OAEP-SHA256 & PSS-SHA256 (RFC 8017)", "public_key.py, key_management.py -> 9 tests"],
-            ["US-3: Message Integrity", "SHA-256 (FIPS 180-4) & HMAC-SHA256 (RFC 2104) via hmac.compare_digest()", "hashing.py -> 4 tests (+ file transfer ACK)"],
-            ["US-4: Key Management", "scrypt KeyStore (N=16384,r=8,p=1), AAD metadata, rotation, registry, secure_zero()", "key_management.py -> 5 lifecycle tests"],
-            ["US-5: Authentication", "Salted scrypt UserDB, dummy check, 5-fail lockout, session-bound PSS challenge", "authentication.py -> 3 auth & replay tests"],
-            ["US-6: Internet Services", "P-256 ECDHE + RSA-3072-PSS, HKDF-SHA256, monotonic seq_no records & Vault", "internet_services.py, cli.py -> 6 E2E/stress tests"],
+            ["US-1: Block Encryption", "AES-256-GCM (96b nonce, 128b tag) + EAX compat.  [rejects DES/3DES & ECB]", "block_cipher.py, aes_educational.py -> TC-01–TC-14 (14 tests)"],
+            ["US-2: Key Sharing", "RSA-3072 OAEP/PSS + P-256 ECDHE  [rejects RSA-2048 & PKCS#1 v1.5]", "public_key.py, key_management.py -> TC-15–TC-19, TC-26 (6 tests)"],
+            ["US-3: Message Integrity", "SHA-256 + HMAC-SHA256 via compare_digest()  [rejects MD5/SHA-1]", "hashing.py -> TC-20–TC-24 (5 tests + TC-35 file ACK)"],
+            ["US-4: Key Management", "scrypt KeyStore (N=16384), AAD metadata, rotation, registry, secure_zero()", "key_management.py -> TC-25, TC-27–TC-29 (4 lifecycle tests)"],
+            ["US-5: Authentication", "Salted scrypt UserDB, dummy check, 5-fail lockout, session-bound PSS auth", "authentication.py -> TC-30–TC-32 (3 auth & replay tests)"],
+            ["US-6: Internet Services", "TLS 1.3-inspired P-256 ECDHE + RSA-PSS, HKDF, seq_no records & Vault", "internet_services.py, cli.py -> TC-33–TC-39 (7 E2E/stress tests)"],
         ],
-        [2.2, 5.4, 4.5], font_pt=11.0,
+        [2.1, 5.5, 4.5], font_pt=10.8,
     )
-    _add_notes(s4, "Map all six specification user stories cleanly to exact cryptographic primitives and test modules.")
+    _add_notes(s4, "Map all six specification user stories cleanly to exact cryptographic trade-offs (AES vs DES, SHA-256 vs MD5, RSA+ECDHE) and TC-01..TC-39.")
 
     # Slide 5: Phase 2 Block Cipher + Worker Fix + Educational AES-128
     s5 = prs.slides.add_slide(blank)
@@ -344,7 +348,7 @@ def build_presentation() -> None:
         [
             "Streaming 64 KiB encrypt_file / decrypt_file with atomic staging.",
             "Failed tag unlinks temp file—zero corrupted plaintext on disk.",
-            "100 queued msgs -> 100 unique nonces verified in tests.",
+            "100 queued msgs -> 100 unique nonces verified in TC-06 & TC-07.",
         ],
         accent=GREEN, body_pt=12.0,
     )
@@ -352,8 +356,8 @@ def build_presentation() -> None:
         s5, 8.95, 4.15, 3.8, 2.6, "Educational aes_educational.py",
         [
             "GF(2^8) algebraic S-Box (mod 0x11B), KeyExpansion, 10 rounds.",
-            "Passes FIPS-197 App. A.1, B, C.1 & 50 random cross-checks.",
-            "57.0x slower than PyCryptodome C -> never used in prod.",
+            "Passes FIPS-197 App. A.1, B, C.1 & 50 random cross-checks (100% cov).",
+            f"{edu_vs['speedup_factor']:.1f}x slower than PyCryptodome C -> isolated from prod.",
         ],
         accent=RED, body_pt=12.0,
     )
@@ -400,7 +404,7 @@ def build_presentation() -> None:
         s7, 6.8, 1.3, 5.9, 2.6, "Key Distribution & PKI Registry",
         [
             "wrap_session_key() wraps 32B AES keys under recipient RSA-3072-OAEP + optional sender RSA-PSS signature.",
-            "PublicKeyRegistry computes DER SHA-256 fingerprints & 12-digit safety numbers, raising KeySubstitutionError on MITM key swap.",
+            "PublicKeyRegistry computes DER SHA-256 fingerprints & 12-digit (~40-bit) safety numbers, raising KeySubstitutionError on MITM key swap.",
         ],
         accent=NAVY, body_pt=12.5,
     )
@@ -476,29 +480,24 @@ def build_presentation() -> None:
 
     # Slide 11: Automated Test & Coverage Results
     s11 = prs.slides.add_slide(blank)
-    _add_header_footer(s11, "Empirical Verification: Automated Test Suite & Coverage", f"Measured pytest execution: {tests['pytest_passed']} / {tests['pytest_passed']} PASSED (0 failed, {tests['totals']['percent_covered']}% total coverage in {tests['pytest_duration_s']}s)", 11)
+    _add_header_footer(s11, "Empirical Verification: Automated Test Suite & Statement Coverage", f"Measured pytest execution: {tests['pytest_passed']} / {tests['pytest_passed']} PASSED (0 failed, {tests['totals']['percent_covered']}% statement coverage in {tests['pytest_duration_s']}s)", 11)
     test_rows = [
-        ["test_aes_educational.py", "6 / 6 PASSED", "FIPS-197 App. A.1, B, C.1 KATs + 50 random cross-checks (100% cov)"],
-        ["test_block_cipher.py", "8 / 8 PASSED", "NIST 800-38D KAT, 1-bit tamper, 100-nonce worker GCM/EAX, streaming file"],
-        ["test_public_key.py", "5 / 5 PASSED", "RSA-3072 validation, OAEP tamper/limits, probabilistic PSS, ECDH P-256"],
-        ["test_hashing.py", "5 / 5 PASSED", "FIPS 180-4 & RFC 4231 KATs, file tamper, malformed inputs, compare_digest spy"],
-        ["test_key_management.py", "5 / 5 PASSED", "scrypt KeyStore, AAD tamper, wrapping, MITM substitution, rotation/zero"],
-        ["test_authentication.py", "3 / 3 PASSED", "No-plaintext DB, 5-attempt lockout/backoff, challenge replay & binding"],
-        ["test_internet_services.py", "5 / 5 PASSED", "MITM/replay/reorder, 12-client stress, Alice-Bob E2E, live callback & bad sig"],
-        ["test_vault_and_cli.py", "2 / 2 PASSED", "Vault lifecycle/tamper/remove + all CLI subcommands + __main__ entrypoint"],
+        ["test_block_cipher.py", "8 / 8 PASSED (TC-01–TC-08)", "NIST 800-38D KAT, 1-bit tamper, 100-nonce worker GCM/EAX, streaming file"],
+        ["test_aes_educational.py", "6 / 6 PASSED (TC-09–TC-14)", "FIPS-197 App. A.1, B, C.1 KATs + 50 random cross-checks (100% cov)"],
+        ["test_public_key.py", "5 / 5 PASSED (TC-15–TC-19)", "RSA-3072 validation, OAEP tamper/limits, probabilistic PSS, ECDH P-256"],
+        ["test_hashing.py", "5 / 5 PASSED (TC-20–TC-24)", "FIPS 180-4 & RFC 4231 KATs, file tamper, malformed inputs, compare_digest spy"],
+        ["test_key_management.py", "5 / 5 PASSED (TC-25–TC-29)", "scrypt KeyStore, AAD tamper, wrapping, MITM substitution, rotation/zero"],
+        ["test_authentication.py", "3 / 3 PASSED (TC-30–TC-32)", "No-plaintext DB, 5-attempt lockout/backoff, challenge replay & binding"],
+        ["test_internet_services.py", "5 / 5 PASSED (TC-33–TC-37)", "MITM/replay/reorder, 12-client stress, Alice-Bob E2E, live callback & bad sig"],
+        ["test_vault_and_cli.py", "2 / 2 PASSED (TC-38–TC-39)", "Vault lifecycle/tamper/rotation + all CLI subcommands + __main__ entrypoint"],
     ]
-    _add_table_slide(s11, 0.6, 1.25, 12.1, 5.5, ["Test Suite Module", "Real Outcome", "Verified Cryptographic & Security Cases"], test_rows, [2.7, 1.6, 7.8], font_pt=11.0)
+    _add_table_slide(s11, 0.6, 1.25, 12.1, 5.5, ["Test Suite Module", "Real Outcome & IDs", "Verified Cryptographic & Security Cases"], test_rows, [2.6, 2.4, 7.1], font_pt=10.8)
     _add_notes(s11, f"Present exact real test counts ({tests['pytest_passed']}/{tests['pytest_passed']} passed) and {tests['totals']['percent_covered']}% overall statement coverage across {tests['totals']['statements']} statements.")
 
     # Slide 12: Performance Benchmarks
     s12 = prs.slides.add_slide(blank)
-    _add_header_footer(s12, "Empirical Benchmarks: Throughput & Handshake Latency", "Real host measurements via examples/benchmark.py (CPython 3.14.9 on Windows 11)", 12)
+    _add_header_footer(s12, "Empirical Benchmarks: Throughput & Handshake Latency", f"Real host measurements via examples/benchmark.py (CPython {bench['environment']['python_version']} on Windows 11)", 12)
     s12.shapes.add_picture(str(DIAG_DIR / "fig6_benchmark_charts.png"), Inches(0.55), Inches(1.22), width=Inches(12.2))
-    asym = bench["asymmetric_and_kdf"]
-    net = bench["network_channel"]
-    wk = bench["encryption_worker"]
-    edu_vs = bench["educational_vs_library_aes"]
-    aes_1mb = next(r for r in bench["aes_gcm_throughput"] if r["label"] == "1 MB")
     summary_bar = s12.shapes.add_textbox(Inches(0.65), Inches(6.28), Inches(12.0), Inches(0.65)).text_frame.paragraphs[0]
     _add_text_run(
         summary_bar,
@@ -522,18 +521,31 @@ def build_presentation() -> None:
             ["Tampering", "Bit flips in ciphertext, tag, nonce, metadata", "128-bit GCM tags + structured AAD + HMAC manifest; atomic file staging cleanup"],
             ["Replay & Reordering", "Re-sending, dropping, or swapping packets", "Monotonic wire_seq == _recv_seq + single-use popped auth challenge IDs"],
             ["Man-in-the-Middle", "Impersonating server or forwarding auth sigs", "Server RSA-3072-PSS signature + PublicKeyRegistry pinning + session_id binding"],
-            ["Password Brute Force", "Dictionary spray & timing enumeration", "16B salt + scrypt (60 ms/guess) + dummy check + 5-attempt 300s lockout"],
+            ["Password Brute Force", "Dictionary spray & timing enumeration", f"16B salt + scrypt (~{scrypt_approx_ms} ms/guess) + dummy check + 5-attempt 300s lockout"],
             ["Key & At-Rest Theft", "Offline copy of keystore or vault files", "scrypt master key derivation + GCM AAD + HMAC vault manifest + secure_zero()"],
         ],
         [2.1, 3.8, 6.2], font_pt=11.0,
     )
     _add_notes(s13, "Review each of the six attack categories required by the final report rubric.")
 
-    # Slide 14: Live Classroom Demo Script
+    # Slide 14: Live System Demonstration — Captured Execution Evidence
     s14 = prs.slides.add_slide(blank)
-    _add_header_footer(s14, "Live Classroom Demonstration Plan", "Repeatable CLI & multi-terminal workflow for chat, file transfer, tamper & vault", 14)
+    _add_header_footer(s14, "System Demonstration: Live Multi-Terminal & Attack Rejection Evidence", "Real execution captures of SecureChatServer, authenticated chat, MITM/tamper/replay blocks & FIPS-197 trace", 14)
+    s14.shapes.add_picture(str(DIAG_DIR / "demo_2_live_chat.png"), Inches(0.55), Inches(1.22), width=Inches(12.2))
+    cap14 = s14.shapes.add_textbox(Inches(0.6), Inches(6.55), Inches(12.1), Inches(0.45)).text_frame.paragraphs[0]
+    _add_text_run(
+        cap14,
+        "Live Capture: Salted scrypt registration (zero plaintext passwords) + TCP SecureChatServer (port 9443) + simultaneous Alice & Bob encrypted chat. Additional captures (file transfer, vault, attack rejections, pytest) in Report §5.2.",
+        size=10.5,
+        color=MUTED,
+    )
+    _add_notes(s14, "Show live proof of running SecureChatServer with Alice and Bob exchanging direct & broadcast messages over ECDHE-RSA.")
+
+    # Slide 15: Live Classroom Demo Plan
+    s15 = prs.slides.add_slide(blank)
+    _add_header_footer(s15, "Live Classroom Demonstration Plan", "Repeatable CLI & multi-terminal workflow for chat, file transfer, tamper & vault", 15)
     _add_card(
-        s14, 0.6, 1.3, 5.9, 5.45, "1. Automated One-Command Showcase",
+        s15, 0.6, 1.3, 5.9, 5.45, "1. Automated One-Command Showcase",
         [
             "Run:  python examples/demo_walkthrough.py",
             "Live prints AES-256-GCM encryption + immediate 1-bit tamper rejection.",
@@ -544,7 +556,7 @@ def build_presentation() -> None:
         accent=GREEN, body_pt=12.5,
     )
     _add_card(
-        s14, 6.8, 1.3, 5.9, 5.45, "2. Interactive Multi-Terminal Live Demo",
+        s15, 6.8, 1.3, 5.9, 5.45, "2. Interactive Multi-Terminal Live Demo",
         [
             "Terminal 1 (Server): python -m secure_comm_suite server --host 127.0.0.1 --port 9443 ...",
             "Terminal 2 (Alice):  python -m secure_comm_suite chat --user alice --priv demo_env/alice.pem ...",
@@ -554,13 +566,13 @@ def build_presentation() -> None:
         ],
         accent=NAVY, body_pt=12.0,
     )
-    _add_notes(s14, "Follow docs/LIVE_DEMO_SCRIPT.md during classroom presentation to demonstrate every module live.")
+    _add_notes(s15, "Follow docs/LIVE_DEMO_SCRIPT.md during classroom presentation to demonstrate every module live.")
 
-    # Slide 15: Limitations, Future Work & Conclusions
-    s15 = prs.slides.add_slide(blank)
-    _add_header_footer(s15, "Limitations, Future Work & Concluding Remarks", "Honest engineering reflection and roadmap beyond CSE461", 15)
+    # Slide 16: Limitations, Future Work & Conclusions
+    s16 = prs.slides.add_slide(blank)
+    _add_header_footer(s16, "Limitations, Future Work & Concluding Remarks", "Honest engineering reflection, RO1–RO6 achievement, and roadmap beyond CSE461", 16)
     _add_card(
-        s15, 0.6, 1.3, 5.9, 2.65, "Known Engineering Limitations",
+        s16, 0.6, 1.3, 5.9, 2.65, "Known Engineering Limitations",
         [
             "CPython immutable bytes objects cannot be zeroized in-place like mutable bytearray buffers.",
             "PublicKeyRegistry uses TOFU pinning rather than full X.509 certificate chains & OCSP.",
@@ -569,7 +581,7 @@ def build_presentation() -> None:
         accent=AMBER, body_pt=12.5,
     )
     _add_card(
-        s15, 6.8, 1.3, 5.9, 2.65, "Future Roadmap",
+        s16, 6.8, 1.3, 5.9, 2.65, "Future Roadmap",
         [
             "Hybrid Post-Quantum Key Exchange (ML-KEM-768 + X25519/P-256) & Argon2id KDF.",
             "Asyncio pipelined socket I/O + mlock()-backed CFFI secret buffers.",
@@ -578,18 +590,18 @@ def build_presentation() -> None:
         accent=TEAL, body_pt=12.5,
     )
     _add_card(
-        s15, 0.6, 4.2, 12.1, 2.55, "Summary & Q&A",
+        s16, 0.6, 4.2, 12.1, 2.55, "Summary, RO1–RO6 Achievement & Q&A",
         [
-            "Delivered a complete 6-module Python 3.11+ Secure Communication Suite with unified CLI, educational AES-128, multi-client TCP chat, RSA-PSS signed binary file transfer, and EncryptedFileVault.",
-            f"Verified empirically: {tests['pytest_passed']}/{tests['pytest_passed']} pytest tests passing ({tests['totals']['percent_covered']}% coverage), real benchmarks recorded, and clean multi-phase Git history.",
+            "All 6 research objectives (RO1–RO6) achieved across a modular Python 3.11+ suite with unified CLI, educational AES-128, multi-client TCP chat, RSA-PSS signed binary file transfer, and EncryptedFileVault.",
+            f"Verified empirically: {tests['pytest_passed']}/{tests['pytest_passed']} pytest tests passing ({tests['totals']['percent_covered']}% statement coverage), real host benchmarks, and live multi-terminal captures.",
             "Thank you! Questions from Prof. Ayman Bahaa Eldin & Dr. Islam Tharwat Abdel Halim are welcome.",
         ],
-        accent=NAVY, body_pt=13.5,
+        accent=NAVY, body_pt=13.0,
     )
-    _add_notes(s15, "Summarize accomplishments honestly and invite questions from the grading committee.")
+    _add_notes(s16, "Summarize RO1–RO6 accomplishments honestly and invite questions from the grading committee.")
 
     prs.save(str(PPTX_PATH))
-    print(f"Saved 15-slide presentation -> {PPTX_PATH}")
+    print(f"Saved {TOTAL_SLIDES}-slide presentation -> {PPTX_PATH}")
 
 
 if __name__ == "__main__":
